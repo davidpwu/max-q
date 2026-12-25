@@ -145,7 +145,9 @@ If you change a model on purpose, the snapshot tests will fail and show what mov
 
 **When you add a problem, add a separate check for it.** Solve it a different way from the code that made it. This has caught real mistakes, including a rocket with negative thrust and a heat exchanger that couldn't exist.
 
-The tests don't cover how the page looks. After a visual change, check it at about 390, 720 and 1200 pixels wide, in light and dark mode, and try all three 3D pages.
+The tests don't check whether the wording makes sense. Read new text as a newcomer would, and check that every group heading is true of everything under it.
+
+The tests don't cover how the page looks either. After a visual change, check it at about 390, 720 and 1200 pixels wide, in light and dark mode, and try all three 3D pages.
 
 ## Publishing
 
