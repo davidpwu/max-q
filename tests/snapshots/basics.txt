@@ -124,7 +124,7 @@ st-principal 48.284 212.956 A point feels σ<sub>x</sub> = 120 MPa, σ<sub>y</su
 st-vm 0.965 8.660 A shaft’s surface feels a bending stress of 160 MPa and a twisting shear stress of 85 MPa. The steel yields at 300 MPa. What is the safety factor by the von Mises rule?
 st-hole 7.895 500.000 A wide plate 180 mm across and 4 mm thick is pulled with 29 kN. It has a small 12 mm hole in the middle. Using the stress far from the hole and K<sub>t</sub> = 3, what is the stress at the edge of the hole?
 st-thermal 24.150 144.000 A copper bar fits exactly between two rigid walls. It warms up by 50 °C. With E = 120 GPa and α = 17 × 10⁻⁶ per °C, how large is the compressive stress?
-adv-rosette 55.710 244.849 Three strain gauges on a steel part point at 0°, 45°, and 90°. They read 700, 200 an,d 100 microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?
+adv-rosette 55.710 244.849 Three strain gauges on a steel part point at 0°, 45°, and 90°. They read 700, 200, and 100 microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?
 mi-lever 12.346 87.179 An alloy with 38% nickel has separated into two phases. One holds 19% nickel and the other 83%. What percentage of the alloy is the low-nickel phase?
 mi-pearl 10.569 91.870 A steel with 0.5% carbon cools slowly to just below 727 °C. How much of it is pearlite? Use 0.022% for ferrite and 0.76% for pearlite.
 mi-grain 83.541 520.000 A metal has σ₀ = 100 MPa and k<sub>y</sub> = 0.7 MPa·√m. What is its yield strength with grains 20 µm across?

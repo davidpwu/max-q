@@ -15,7 +15,7 @@ const F={
 'st-weld':q=>{const[s,t]=N(q);return trac(s,0,0,t*D)[0]},'st-principal':q=>{const[x,y,t]=N(q);return most(x,y,t)},
 'st-vm':q=>{const[x,t,Y]=N(q),a=most(x,0,t),b=x-a;return Y/Math.sqrt(((a-b)**2+a*a+b*b)/2)},'st-hole':q=>{const[w,t,F]=N(q);return 3*F*1e3/w/t},
 'st-thermal':q=>{const dT=+q.match(/by (\d+) °C/)[1],E=+q.match(/E = (\d+)/)[1],a=+q.match(/α = (\d+)/)[1];return E*1e3*a*1e-6*dT},
-'adv-rosette':q=>{const[a,b,c]=q.replace(/−/g,'-').match(/read (-?\d+), (-?\d+) and (-?\d+)/).slice(1).map(Number),E=200e3,G=E/2.6,g=2*b-a-c,sx=E/.91*(a+.3*c)*1e-6,sy=E/.91*(c+.3*a)*1e-6;return most(sx,sy,G*g*1e-6)},
+'adv-rosette':q=>{const[a,b,c]=q.replace(/−/g,'-').match(/read (-?\d+), (-?\d+),? and (-?\d+)/).slice(1).map(Number),E=200e3,G=E/2.6,g=2*b-a-c,sx=E/.91*(a+.3*c)*1e-6,sy=E/.91*(c+.3*a)*1e-6;return most(sx,sy,G*g*1e-6)},
 'mi-lever':q=>{const[c,a,b]=N(q);return root1(w=>w*a/100+(1-w/100)*b-c,0,100)},'mi-pearl':q=>{const c=N(q)[0];return root1(w=>w/100*.76+(1-w/100)*.022-c,0,100)},
 'mi-grain':q=>{const s=+q.match(/= (\d+) MPa/)[1],k=+q.match(/= ([\d.]+) MPa·√m/)[1],d=+q.match(/grains (\d+)/)[1];return s+k*1e3/Math.sqrt(d)},
 'mi-density':q=>{const k=+q.match(/with (\d) atoms/)[1],a=+q.match(/([\d.]+) nm/)[1],M=+q.match(/weigh ([\d.]+)/)[1];return k*M*1.66054e-24/(a*1e-7)**3},

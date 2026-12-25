@@ -763,7 +763,7 @@ const SKILLS = [
       hint: 'The walls squeeze out exactly the stretch the heat would have caused: σ = EαΔT.', steps: [`Blocked stretch: αΔT = ${sig(a * dT)} × 10⁻⁶`, `σ = EαΔT = <b>${sig(v)} MPa</b>`, 'The bar’s length and thickness don’t matter, unless it buckles.'] }; } },
   { id: 'adv-rosette', adv: 1, topic: 'stress', name: 'Reading a strain rosette', g(p) {
     const a = p(300, 900, 50), c = p(-200, 200, 50), b = p(100, 700, 50), g = 2 * b - a - c, m = (a + c) / 2, R = Math.hypot((a - c) / 2, g / 2), e1 = m + R, e2 = m - R, v = 200e3 / (1 - .09) * (e1 + .3 * e2) * 1e-6;
-    return { q: `Three strain gauges on a steel part point at 0°, 45°, and 90°. They read ${a}, ${b} an,d ${String(c).replace('-', '−')} microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?`, unit: 'MPa', ans: v,
+    return { q: `Three strain gauges on a steel part point at 0°, 45°, and 90°. They read ${a}, ${b}, and ${String(c).replace('-', '−')} microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?`, unit: 'MPa', ans: v,
       hint: 'The shear strain is γ<sub>xy</sub> = 2ε₄₅ − ε₀ − ε₉₀. Use Mohr’s circle for strain, where half of γ<sub>xy</sub> goes on the vertical axis. Then σ₁ = E(ε₁ + νε₂)/(1 − ν²).',
       steps: [`γ<sub>xy</sub> = 2ε₄₅ − ε₀ − ε₉₀ = ${sig(g).replace('-', '−')} microstrain`, `Center ${sig(m).replace('-', '−')}, radius √((ε₀ − ε₉₀)²/4 + (γ<sub>xy</sub>/2)²) = ${sig(R)}`, `ε₁ = ${sig(e1)}, ε₂ = ${sig(e2).replace('-', '−')} microstrain`, `σ₁ = E(ε₁ + νε₂)/(1 − ν²) = <b>${sig(v)} MPa</b>`] }; } },
   { id: 'mi-lever', topic: 'micro', name: 'How much of each phase', g(p) {
