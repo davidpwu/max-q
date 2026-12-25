@@ -19,4 +19,5 @@ const scripts = [];
 html = html.replace(/<script src="([\w-]+\.js)"/g, (_, f) => { const b = fs.readFileSync(at(f)); scripts.push(f); fs.writeFileSync(path.join(out, f), b); return `<script src="${f}?v=${crypto.createHash('sha256').update(b).digest('hex').slice(0, 8)}"`; });
 fs.writeFileSync(path.join(out, 'index.html'), html);
 for (const f of fs.readdirSync(at('site'))) fs.copyFileSync(at('site/' + f), path.join(out, f));
+const lost = path.join(out, '404.html'); fs.writeFileSync(lost, fs.readFileSync(lost, 'utf8').replace(/href="\//g, `href="${site}/`)); // Works in a subfolder too
 console.log(`dist/ is ready: ${fs.readdirSync(out).length} files, ${scripts.length} scripts${site ? ', for ' + site : ' (no address given, so link previews have no picture)'}`);

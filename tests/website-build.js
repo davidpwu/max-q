@@ -10,6 +10,7 @@ ok('every script has a version tag', (html.match(/\.js\?v=[0-9a-f]{8}"/g) || [])
 ok('only expected files', files.every(f => scripts.includes(f) || ['index.html', ...fs.readdirSync(path.join(root, 'site'))].includes(f)));
 ok('no mention of Claude on the page', !/claude/i.test(html));
 ok('link preview uses the address once, without a double slash', html.includes('content="https://example.test/preview.jpg"') && !html.includes('example.test//'));
-ok('preview picture, icon, and not-found page are there', ['preview.jpg', 'icon.svg', 'touch-icon.png', '404.html', '_headers'].every(f => files.includes(f)));
+ok('preview picture, icon, and not-found page are there', ['preview.jpg', 'icon.svg', 'touch-icon.png', '404.html'].every(f => files.includes(f)));
+ok('not-found page links to the right address', fs.readFileSync(path.join(dist, '404.html'), 'utf8').includes('href="https://example.test/"'));
 execFileSync(process.execPath, [path.join(root, 'build.js')], { env: { ...process.env, SITE_URL: '', CF_PAGES_URL: '' } });
 ok('works with no address given', !/og:image|canonical/.test(fs.readFileSync(path.join(dist, 'index.html'), 'utf8')));

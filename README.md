@@ -2,9 +2,10 @@
 
 A mechanical and aerospace engineering playground that runs in the browser. It teaches degree-level engineering to curious people with no background: guess first, play with a live model, then follow the derivation and solve problems.
 
-- **Live page:** https://claude.ai/artifact/QXeSW6zhSAkeAGL8KRwAQi (public, hosted as a Claude artifact)
+- **Website:** the link is in the About box on the GitHub page
+- **Also at:** https://claude.ai/artifact/QXeSW6zhSAkeAGL8KRwAQi (a Claude artifact, updated separately)
 - **What's in it:** 21 topics, plus three 3D pages: a rocket launch, a tower catch and a robot arm
-- **Built with:** plain HTML, CSS and JavaScript. No framework, no build step, no packages to install
+- **Built with:** plain HTML, CSS and JavaScript. No framework and no packages to install
 
 The name comes from "max q", the moment in a launch when the air pushes hardest on the rocket.
 
@@ -32,7 +33,7 @@ The owner chose the audience, the depth, the finished topic list and the colors.
 - **Surprise over coverage.** Each topic opens with a question that makes someone think "wait, really?"
 - **The topic list is finished.** The owner asked for it to match a Princeton mechanical and aerospace degree, and the comparison is below. Improve what's there before adding more. General physics, chemistry and biology were considered and left out.
 - **Use Oxford commas** on the page: "beams, wings, and orbits".
-- **Not green.** The owner doesn't want it to look like Due Back, a separate project of theirs. The look is blue graph paper, or a navy blueprint in dark mode.
+- **Not green.** The look is blue graph paper, or a navy blueprint in dark mode.
 - **Red means something.** It marks loads, forces, limits and the point being controlled. Don't use it as decoration. The exception is temperature shading.
 - **Be honest about limits.** Every page has a "Where it stops working" section. If you simplify something, say so there.
 - **No personal details and no real company branding** on the page. The ships are original designs with typical numbers. The one exception, at the owner’s request: the About page says it was made by someone with a degree in Mechanical and Aerospace Engineering.
@@ -166,7 +167,7 @@ With Claude: open this folder in Claude Code, signed in to the owner's account, 
 
 **On its own website:** `node build.js https://the-address` writes `dist/`, which works on any static web host. It adds a link preview and icon, tags each script with a version so visitors never mix old and new files, and removes the one sentence about Claude accounts. Progress is then saved only in each person's browser.
 
-For Cloudflare Pages, connect the GitHub repository with build command `node build.js`, output folder `dist`, and an environment variable `SITE_URL` set to the site's address. After that, every push to `main` updates the site. Don't host it on the same Render account as Due Back: free hosting limits are shared, and a busy day here could affect the alerts there.
+Every push to `main` runs the tests and then updates the website through GitHub Pages ([the workflow](.github/workflows/website.yml)). If a test fails, the site stays as it was. It doesn't update the Claude version.
 
 ## What's known to be unfinished
 
