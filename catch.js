@@ -60,7 +60,7 @@ const Catch = (() => {
 
   function load() {
     if (sc || loading) return; loading = true; $('k-load3d').hidden = false; const fail = t => { loading = false; $('k-load3d').textContent = t; };
-    const start = () => { try { sc = new (defineCatchScene())($('k-gl')); $('k-gl').addEventListener('webglcontextlost', e => { e.preventDefault(); $('k-load3d').hidden = false; $('k-load3d').textContent = 'The 3D view stopped. Reload the page to fly again.'; paused = true; }); $('k-load3d').hidden = true; $('k-go').disabled = false; fresh(); } catch (e) { console.error(e); sc = null; fail('This browser can’t show 3D graphics. Try a recent version of Chrome, Edge, Firefox or Safari.'); } };
+    const start = () => { try { sc = new (defineCatchScene())($('k-gl')); $('k-gl').addEventListener('webglcontextlost', e => { e.preventDefault(); $('k-load3d').hidden = false; $('k-load3d').textContent = 'The 3D view stopped. Reload the page to fly again.'; paused = true; }); $('k-load3d').hidden = true; $('k-go').disabled = false; fresh(); } catch (e) { console.error(e); sc = null; fail('This browser can’t show 3D graphics. Try a recent version of Chrome, Edge, Firefox, or Safari.'); } };
     const ready = () => (document.fonts ? document.fonts.load('700 40px B612').catch(() => {}) : Promise.resolve()).then(start); if (window.THREE) return ready(); const e = document.createElement('script'); e.src = LIB; e.onload = ready; e.onerror = () => fail('The 3D library didn’t load. Check your connection and reload.'); document.head.append(e);
   }
   function show() { if (shown) return; shown = true; load(); last = performance.now(); raf = requestAnimationFrame(tick); }

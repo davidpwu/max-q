@@ -18,7 +18,7 @@ const DEEP = {
     ['Eliminate R between the stress and moment equations. At the outer fiber, y = c.', 'σ = My/I &ensp;⇒&ensp; σ<sub>max</sub> = Mc/I'],
     ['For small slopes, curvature is the second derivative of the deflection v. Integrate twice and apply the supports to get any deflection formula.', '1/R ≈ v″ &ensp;⇒&ensp; EI v″ = M(x)'],
   ] },
-  wings: { title: 'Derive the lift curve, induced drag and best glide', steps: [
+  wings: { title: 'Derive the lift curve, induced drag, and best glide', steps: [
     ['Model a thin airfoil as a sheet of vortices. Air must leave the sharp trailing edge smoothly (the Kutta condition), which fixes the total circulation.', 'Γ = πcV(α − α<sub>L=0</sub>)'],
     ['The Kutta–Joukowski theorem turns circulation into lift per unit span.', 'L′ = ρVΓ'],
     ['Divide by dynamic pressure and chord to get the famous slope of 2π per radian.', 'C<sub>ℓ</sub> = L′/(½ρV²c) = 2π(α − α<sub>L=0</sub>)'],
@@ -46,7 +46,7 @@ const DEEP = {
     ['Set dw/dτ = 0 to find the ratio with the most work. Use it to check your answer to the challenge above.', 'τ = √(T₃/T₁) &ensp;⇒&ensp; r<sub>p</sub> = (T₃/T₁)<sup>k/[2(k−1)]</sup>'],
   ] },
   control: { title: 'Derive the closed-loop poles and the stability limit', steps: [
-    ['Write Newton’s second law for the mass, with spring, damper and control force u.', 'mẍ + cẋ + kx = u'],
+    ['Write Newton’s second law for the mass, with spring, damper, and control force u.', 'mẍ + cẋ + kx = u'],
     ['The controller acts on the error r − x. Here the derivative part acts on the measured speed.', 'u = K<sub>p</sub>(r − x) + K<sub>i</sub>∫(r − x)dt − K<sub>d</sub>ẋ'],
     ['Take Laplace transforms from rest. Derivatives become multiplication by s, and calculus becomes algebra.', '(ms² + cs + k)X = (K<sub>p</sub> + K<sub>i</sub>/s)(R − X) − K<sub>d</sub>sX'],
     ['Collect X to get the closed-loop transfer function.', 'X/R = (K<sub>p</sub>s + K<sub>i</sub>) / [ms³ + (c + K<sub>d</sub>)s² + (k + K<sub>p</sub>)s + K<sub>i</sub>]'],

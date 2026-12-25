@@ -387,11 +387,11 @@ const SKILLS = [
       hint: 'Find the dynamic pressure first: q = ½ρV².', steps: [`q = ½·${r}·${V}² = ${sig(r * V * V / 2)} Pa`, `L = qSC<sub>L</sub> = <b>${sig(L)} kN</b>`] }; } },
   { id: 'wing-slope', topic: 'wings', name: 'Finite-wing lift coefficient', g(p) {
     const AR = p(5, 14, 1), al = p(3, 9, 1), z = p(-4, 0, 1), s = 2 * Math.PI / (1 + 2 / (.8 * AR)), C = s * (al - z) * Math.PI / 180;
-    return { q: `A wing has aspect ratio ${AR}, span efficiency e = 0.8 and zero-lift angle ${String(z).replace('-', '−')}°. Starting from the thin-airfoil slope of 2π per radian, what is C<sub>L</sub> at α = ${al}°?`, unit: '', ans: C,
+    return { q: `A wing has aspect ratio ${AR}, span efficiency e = 0.8, and zero-lift angle ${String(z).replace('-', '−')}°. Starting from the thin-airfoil slope of 2π per radian, what is C<sub>L</sub> at α = ${al}°?`, unit: '', ans: C,
       hint: 'a = a₀/(1 + a₀/(πeAR)). Convert the angle to radians.', steps: [`a = 2π/(1 + 2/(0.8·${AR})) = ${sig(s)} per rad`, `α − α<sub>L=0</sub> = ${al - z}° = ${sig((al - z) * Math.PI / 180)} rad`, `C<sub>L</sub> = <b>${sig(C)}</b>`] }; } },
   { id: 'wing-drag', topic: 'wings', name: 'Drag polar and L/D', g(p) {
     const AR = p(6, 16, 1), C = p(.3, 1.1, .1), c0 = p(.018, .034, .002), i = C * C / (Math.PI * .8 * AR), r = C / (c0 + i);
-    return { q: `An aircraft has C<sub>D0</sub> = ${c0}, aspect ratio ${AR} and e = 0.8. What is its lift-to-drag ratio at C<sub>L</sub> = ${C}?`, unit: '', ans: r,
+    return { q: `An aircraft has C<sub>D0</sub> = ${c0}, aspect ratio ${AR}, and e = 0.8. What is its lift-to-drag ratio at C<sub>L</sub> = ${C}?`, unit: '', ans: r,
       hint: 'C<sub>D</sub> = C<sub>D0</sub> + C<sub>L</sub>²/(πeAR).', steps: [`Induced drag: C<sub>L</sub>²/(πeAR) = ${sig(i)}`, `C<sub>D</sub> = ${c0} + ${sig(i)} = ${sig(c0 + i)}`, `L/D = <b>${sig(r)}</b>`] }; } },
   { id: 'wing-stall', topic: 'wings', name: 'Stall speed', g(p) {
     const W = p(6, 30, 2), S = p(12, 30, 2), C = p(1.3, 2.1, .1), n = p(1, 2, .5), V = Math.sqrt(2 * n * W * 1e3 / (1.225 * S * C));
@@ -435,7 +435,7 @@ const SKILLS = [
       hint: 'ω<sub>n</sub> = √(k/m) is in rad/s. Divide by 2π.', steps: [`ω<sub>n</sub> = √(${k}/${m}) = ${sig(Math.sqrt(k / m))} rad/s`, `f = ω<sub>n</sub>/2π = <b>${sig(f)} Hz</b>`] }; } },
   { id: 'control-damping', topic: 'control', name: 'Damping ratio', g(p) {
     const m = p(1, 10, 1), k = p(50, 800, 50), c = p(4, 60, 2), z = c / (2 * Math.sqrt(k * m));
-    return { q: `A system has m = ${m} kg, c = ${c} N·s/m and k = ${k} N/m. What is its damping ratio?`, unit: '', ans: z,
+    return { q: `A system has m = ${m} kg, c = ${c} N·s/m, and k = ${k} N/m. What is its damping ratio?`, unit: '', ans: z,
       hint: 'Compare c with the critical damping 2√(km).', steps: [`c<sub>crit</sub> = 2√(${k}·${m}) = ${sig(2 * Math.sqrt(k * m))} N·s/m`, `ζ = c/c<sub>crit</sub> = <b>${sig(z)}</b>, so it is ${z < 1 ? 'underdamped' : z > 1 ? 'overdamped' : 'critically damped'}`] }; } },
   { id: 'control-overshoot', topic: 'control', name: 'Step overshoot', g(p) {
     const z = p(.1, .7, .05), x = Math.PI * z / Math.sqrt(1 - z * z), o = 100 * Math.exp(-x);
@@ -539,11 +539,11 @@ const SKILLS = [
       hint: 'Torque changes the direction of the angular momentum: Ω = τ/(Iω).', steps: [`τ = mgx = ${sig(m * 9.81 * x)} N·m`, `Iω = ½mR²ω = ${sig(m * R * R / 2 * w)} kg·m²/s`, `Ω = <b>${sig(O)} rad/s</b>`] }; } },
   { id: 'col-slender', topic: 'columns', name: 'Slenderness ratio', g(p) {
     const D = p(40, 100, 5), t = p(2, 6, 1), L = p(1, 3, .5), [n, K] = [['pinned at both ends', 1], ['fixed at the base and free on top', 2], ['fixed at both ends', .5]][p(0, 2, 1)], d = D - 2 * t, r = Math.sqrt(D * D + d * d) / 4, l = K * L * 1e3 / r;
-    return { q: `A tube has an outer diameter of ${D} mm, a wall ${t} mm thick and a length of ${L} m. It is ${n}. What is its slenderness ratio KL/r<sub>g</sub>?`, unit: '', ans: l,
+    return { q: `A tube has an outer diameter of ${D} mm, a wall ${t} mm thick, and a length of ${L} m. It is ${n}. What is its slenderness ratio KL/r<sub>g</sub>?`, unit: '', ans: l,
       hint: `The radius of gyration of a tube is r<sub>g</sub> = √(D² + d²)/4. Here K = ${K}.`, steps: [`d = ${d} mm, so r<sub>g</sub> = √(${D}² + ${d}²)/4 = ${sig(r)} mm`, `KL/r<sub>g</sub> = ${K}·${L * 1e3}/${sig(r)} = <b>${sig(l)}</b>`] }; } },
   { id: 'col-euler', topic: 'columns', name: 'Euler buckling load', g(p) {
     const [n, E] = [['steel', 200], ['aluminum', 69]][p(0, 1, 1)], d = p(16, 30, 2), L = p(1.5, 3, .25), I = Math.PI * d ** 4 / 64, P = Math.PI ** 2 * E * I / (L * 1e3) ** 2;
-    return { q: `A solid round ${n} rod (E = ${E} GPa) is ${d} mm across, ${L} m long and pinned at both ends. At what compressive load does it buckle?`, unit: 'kN', ans: P,
+    return { q: `A solid round ${n} rod (E = ${E} GPa) is ${d} mm across, ${L} m long, and pinned at both ends. At what compressive load does it buckle?`, unit: 'kN', ans: P,
       hint: 'P = π²EI/L² with I = πd⁴/64. The rod is slender, so Euler applies.', steps: [`I = π·${d}⁴/64 = ${sig(I)} mm⁴`, `P = π²EI/L² = <b>${sig(P)} kN</b>`] }; } },
   { id: 'shaft-stress', topic: 'columns', name: 'Shear stress in a hollow shaft', g(p) {
     const D = p(30, 90, 5), d = +(D * p(.5, .8, .1)).toFixed(1), T = p(200, 1000, 50), J = Math.PI * (D ** 4 - d ** 4) / 32, s = T * 1e3 * D / 2 / J;
@@ -580,7 +580,7 @@ const SKILLS = [
   { id: 'arm-bend', topic: 'arm', name: 'How far to bend the elbow', g(p) {
     const L1 = p(.4, .8, .05), L2 = p(.3, .6, .05), f = p(.55, .9, .05), d = +(f * (L1 + L2)).toFixed(2), C = (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2), b = Math.acos(C) * 180 / Math.PI;
     return { q: `A two-link arm has lengths ${sig(L1)} m and ${sig(L2)} m. The gripper must reach a point ${sig(d)} m from the shoulder in a straight line. How far must the elbow bend, where 0° means a straight arm?`, unit: '°', ans: b,
-      hint: 'Use the law of cosines on the triangle of shoulder, elbow and gripper. The bend is 180° minus the angle inside the triangle.', steps: ['d² = L₁² + L₂² + 2L₁L₂cos β', `cos β = (${sig(d * d)} − ${sig(L1 * L1)} − ${sig(L2 * L2)})/${sig(2 * L1 * L2)} = ${sig(C).replace('-', '−')}`, `β = <b>${sig(b)}°</b>`] }; } },
+      hint: 'Use the law of cosines on the triangle of shoulder, elbow, and gripper. The bend is 180° minus the angle inside the triangle.', steps: ['d² = L₁² + L₂² + 2L₁L₂cos β', `cos β = (${sig(d * d)} − ${sig(L1 * L1)} − ${sig(L2 * L2)})/${sig(2 * L1 * L2)} = ${sig(C).replace('-', '−')}`, `β = <b>${sig(b)}°</b>`] }; } },
   { id: 'arm-hold', topic: 'arm', name: 'Torque to hold a load', g(p) {
     const L1 = p(.4, .8, .05), L2 = p(.3, .6, .05), m1 = p(5, 12, 1), m2 = p(2, 6, 1), m = p(2, 10, 1), T = 9.81 * (m1 * L1 / 2 + m2 * (L1 + L2 / 2) + m * (L1 + L2));
     return { q: `A robot arm is stretched out straight and level. Its upper arm is ${sig(L1)} m long with a mass of ${m1} kg, and its lower arm is ${sig(L2)} m long with a mass of ${m2} kg. Both are uniform. It holds a ${m} kg load at the end. What torque must the shoulder motor supply? Use g = 9.81 m/s².`, unit: 'N·m', ans: T,
@@ -635,7 +635,7 @@ const SKILLS = [
       hint: 'Power is unchanged, so torque goes up by the same factor that speed goes down.', steps: [`Ratio = ${b}/${a} = ${sig(b / a)}`, `T = ${T0}·${sig(b / a)} = <b>${sig(out)} N·m</b>`] }; } },
   { id: 'mp-tooth', topic: 'machine', name: 'Stress in a gear tooth', g(p) {
     const [z, Y] = LEWIS[p(0, 6, 1)], m = p(2, 4, .5), T0 = p(20, 60, 5), b = 10 * m, F = 2e3 * T0 / (m * z), s = F / (b * m * Y);
-    return { q: `A gear has ${z} teeth, a module of ${sig(m)} mm and a face ${sig(b)} mm wide. It carries ${T0} N·m. Use the Lewis equation with Y = ${Y} to find the bending stress in a tooth. Ignore dynamic effects.`, unit: 'MPa', ans: s,
+    return { q: `A gear has ${z} teeth, a module of ${sig(m)} mm, and a face ${sig(b)} mm wide. It carries ${T0} N·m. Use the Lewis equation with Y = ${Y} to find the bending stress in a tooth. Ignore dynamic effects.`, unit: 'MPa', ans: s,
       hint: 'The pitch diameter is module × teeth. The tooth force is torque over pitch radius. Then σ = F/(bmY).', steps: [`d = ${sig(m)}·${z} = ${sig(m * z)} mm`, `F = 2T/d = ${sig(F)} N`, `σ = F/(bmY) = <b>${sig(s)} MPa</b>`] }; } },
   { id: 'mp-life', topic: 'machine', name: 'Bearing life', g(p) {
     const C = p(10, 30, 2), P = p(1.5, 5, .5), n = p(600, 3600, 200), L = (C / P) ** 3 * 1e6 / 60 / n;
@@ -692,7 +692,7 @@ const SKILLS = [
       hint: 'Statics alone has too many unknowns. Remove the prop, find the deflection there, then find the upward force that cancels it.', steps: [`Deflection at x = ${x} m from w alone: wx²(6L² − 4Lx + x²)/(24EI) = ${sig(w * x * x * (6 * L * L - 4 * L * x + x * x) / 24)}/EI`, `Upward deflection there from the prop force R: Rx³/(3EI) = ${sig(x ** 3 / 3)}R/EI`, `Compatibility: they must cancel, so EI drops out`, `R = <b>${sig(R)} kN</b>${x === L ? ' (the classic 3wL/8)' : ''}`] }; } },
   { id: 'adv-glide', adv: 1, topic: 'wings', name: 'Best-glide speed', g(p) {
     const W = p(4, 20, 1), S = p(12, 30, 2), AR = p(7, 20, 1), c0 = p(.014, .03, .002), h = p(0, 3000, 1000), r = [1.225, 1.112, 1.007, .909][h / 1000], C = Math.sqrt(Math.PI * .85 * AR * c0), V = Math.sqrt(2 * W * 1e3 / (r * S * C));
-    return { q: `An aircraft weighs ${W} kN, with S = ${S} m², aspect ratio ${AR}, e = 0.85 and C<sub>D0</sub> = ${c0}. The engine quits at ${h.toLocaleString('en-US')} m, where ρ = ${r} kg/m³. What speed gives the longest glide in still air?`, unit: 'm/s', ans: V,
+    return { q: `An aircraft weighs ${W} kN, with S = ${S} m², aspect ratio ${AR}, e = 0.85, and C<sub>D0</sub> = ${c0}. The engine quits at ${h.toLocaleString('en-US')} m, where ρ = ${r} kg/m³. What speed gives the longest glide in still air?`, unit: 'm/s', ans: V,
       hint: 'The longest glide is at maximum L/D, where induced drag equals parasite drag. Treat the glide as nearly level, so L ≈ W.', steps: [`Best L/D: C<sub>L</sub> = √(πeAR·C<sub>D0</sub>) = ${sig(C)}`, `There, L/D = C<sub>L</sub>/(2C<sub>D0</sub>) = ${sig(C / 2 / c0)}`, `V = √(2W/(ρSC<sub>L</sub>)) = <b>${sig(V)} m/s</b>`] }; } },
   { id: 'adv-mission', adv: 1, topic: 'orbits', name: 'Propellant for a whole transfer', g(p) {
     const h1 = p(200, 600, 50), h2 = p(5000, 36000, 1000), I = p(300, 450, 10), m = p(1000, 5000, 500), mu = 398600, r1 = 6378 + h1, r2 = 6378 + h2, a = (r1 + r2) / 2;
@@ -705,7 +705,7 @@ const SKILLS = [
       hint: 'Find the real T₂ and T₄ from the ideal temperature changes. Compressor losses divide by η; turbine losses multiply.', steps: [`Ideal temperature ratio: ${r}^(0.4/1.4) = ${sig(t)}`, `T₂ = 300 + 300(${sig(t)} − 1)/${nc} = ${sig(T2)} K`, `T₄ = ${H} − ${nt}·${H}(1 − 1/${sig(t)}) = ${sig(T4)} K`, `η = 1 − (T₄ − T₁)/(T₃ − T₂) = <b>${sig(e)}%</b>`] }; } },
   { id: 'adv-gains', adv: 1, topic: 'control', name: 'Design gains, then find the limit', g(p) {
     const m = p(1, 5, .5), c = p(1, 4, .5), k = p(5, 30, 5), wn = p(5, 10, .5), z = p(.5, .9, .1), Kp = m * wn * wn - k, Kd = 2 * z * wn * m - c, Ki = 2 * z * wn ** 3 * m;
-    return { q: `A mass-spring-damper has m = ${m} kg, c = ${c} N·s/m and k = ${k} N/m. Choose K<sub>p</sub> and K<sub>d</sub> to give ω<sub>n</sub> = ${wn} rad/s and ζ = ${z} with no integral action. Then add integral action. What K<sub>i</sub> puts the loop on the edge of instability?`, unit: 'N/(m·s)', ans: Ki,
+    return { q: `A mass-spring-damper has m = ${m} kg, c = ${c} N·s/m, and k = ${k} N/m. Choose K<sub>p</sub> and K<sub>d</sub> to give ω<sub>n</sub> = ${wn} rad/s and ζ = ${z} with no integral action. Then add integral action. What K<sub>i</sub> puts the loop on the edge of instability?`, unit: 'N/(m·s)', ans: Ki,
       hint: 'K<sub>p</sub> adds to the spring and K<sub>d</sub> adds to the damper. Then use (c + K<sub>d</sub>)(k + K<sub>p</sub>) = mK<sub>i</sub>.', steps: [`k + K<sub>p</sub> = mω<sub>n</sub>² = ${sig(k + Kp)}, so K<sub>p</sub> = ${sig(Kp)} N/m`, `c + K<sub>d</sub> = 2ζω<sub>n</sub>m = ${sig(c + Kd)}, so K<sub>d</sub> = ${sig(Kd)} N·s/m`, `K<sub>i</sub> = ${sig(c + Kd)}·${sig(k + Kp)}/${m} = <b>${sig(Ki)} N/(m·s)</b>`] }; } },
   { id: 'adv-paris', adv: 1, topic: 'materials', name: 'Fatigue crack life', g(p) {
     const a0 = p(.5, 2, .5), ds = p(80, 200, 10), K = p(40, 90, 5), ac = (K / (1.12 * ds)) ** 2 / Math.PI, C = 1e-11, N = 2 / (C * (1.12 * ds * Math.sqrt(Math.PI)) ** 3) * (1 / Math.sqrt(a0 / 1e3) - 1 / Math.sqrt(ac));
@@ -747,7 +747,7 @@ const SKILLS = [
       hint: 'With only one stress, σ<sub>n</sub> = σ<sub>x</sub>cos²θ.', steps: [`cos²${th}° = ${sig(Math.cos(th * RAD) ** 2)}`, `σ<sub>n</sub> = ${s}·${sig(Math.cos(th * RAD) ** 2)} = <b>${sig(v)} MPa</b>`, 'The rest shows up as shear along the weld.'] }; } },
   { id: 'st-principal', topic: 'stress', name: 'Largest stress at a point', g(p) {
     const x = p(40, 160, 10), y = p(0, 60, 10), t = p(20, 90, 5), a = (x + y) / 2, R = Math.hypot((x - y) / 2, t);
-    return { q: `A point feels σ<sub>x</sub> = ${x} MPa, σ<sub>y</sub> = ${y} MPa and τ<sub>xy</sub> = ${t} MPa. What is the largest tension on any cut through it?`, unit: 'MPa', ans: a + R,
+    return { q: `A point feels σ<sub>x</sub> = ${x} MPa, σ<sub>y</sub> = ${y} MPa, and τ<sub>xy</sub> = ${t} MPa. What is the largest tension on any cut through it?`, unit: 'MPa', ans: a + R,
       hint: 'Find the center of Mohr’s circle, σ<sub>avg</sub>, and its radius R. The largest stress is at the right-hand end.', steps: [`σ<sub>avg</sub> = (${x} + ${y})/2 = ${sig(a)} MPa`, `R = √((${x} − ${y})²/4 + ${t}²) = ${sig(R)} MPa`, `σ₁ = σ<sub>avg</sub> + R = <b>${sig(a + R)} MPa</b>`] }; } },
   { id: 'st-vm', topic: 'stress', name: 'Safety against yielding', g(p) {
     const x = p(60, 200, 10), t = p(20, 100, 5), Y = p(250, 600, 50), v = Math.sqrt(x * x + 3 * t * t);
@@ -763,7 +763,7 @@ const SKILLS = [
       hint: 'The walls squeeze out exactly the stretch the heat would have caused: σ = EαΔT.', steps: [`Blocked stretch: αΔT = ${sig(a * dT)} × 10⁻⁶`, `σ = EαΔT = <b>${sig(v)} MPa</b>`, 'The bar’s length and thickness don’t matter, unless it buckles.'] }; } },
   { id: 'adv-rosette', adv: 1, topic: 'stress', name: 'Reading a strain rosette', g(p) {
     const a = p(300, 900, 50), c = p(-200, 200, 50), b = p(100, 700, 50), g = 2 * b - a - c, m = (a + c) / 2, R = Math.hypot((a - c) / 2, g / 2), e1 = m + R, e2 = m - R, v = 200e3 / (1 - .09) * (e1 + .3 * e2) * 1e-6;
-    return { q: `Three strain gauges on a steel part point at 0°, 45° and 90°. They read ${a}, ${b} and ${String(c).replace('-', '−')} microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?`, unit: 'MPa', ans: v,
+    return { q: `Three strain gauges on a steel part point at 0°, 45°, and 90°. They read ${a}, ${b} an,d ${String(c).replace('-', '−')} microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?`, unit: 'MPa', ans: v,
       hint: 'The shear strain is γ<sub>xy</sub> = 2ε₄₅ − ε₀ − ε₉₀. Use Mohr’s circle for strain, where half of γ<sub>xy</sub> goes on the vertical axis. Then σ₁ = E(ε₁ + νε₂)/(1 − ν²).',
       steps: [`γ<sub>xy</sub> = 2ε₄₅ − ε₀ − ε₉₀ = ${sig(g).replace('-', '−')} microstrain`, `Center ${sig(m).replace('-', '−')}, radius √((ε₀ − ε₉₀)²/4 + (γ<sub>xy</sub>/2)²) = ${sig(R)}`, `ε₁ = ${sig(e1)}, ε₂ = ${sig(e2).replace('-', '−')} microstrain`, `σ₁ = E(ε₁ + νε₂)/(1 − ν²) = <b>${sig(v)} MPa</b>`] }; } },
   { id: 'mi-lever', topic: 'micro', name: 'How much of each phase', g(p) {
@@ -788,7 +788,7 @@ const SKILLS = [
       hint: 'D = D₀ exp(−Q/RT), with T in kelvin and R = 8.314 J/mol·K. D₀ cancels in the ratio.', steps: [`T₁ = ${(a + 273.15).toFixed(2)} K, T₂ = ${(b + 273.15).toFixed(2)} K`, `Ratio = exp[(Q/R)(1/T₁ − 1/T₂)] = <b>${sig(v)}</b>`] }; } },
   { id: 'adv-case', adv: 1, topic: 'micro', name: 'How long to harden a gear', g(p) {
     const T = p(900, 1000, 10), x = p(.5, 1.5, .1), [z, e] = [[.4769, .5], [.5951, .6], [.7329, .7], [.9062, .8]][p(0, 3, 1)], C0 = p(.1, .25, .05), Cs = 1.1, C = Cs - (Cs - C0) * e, D = 2.3e-5 * Math.exp(-148e3 / 8.314 / (T + 273.15)), t = (x / 1e3 / 2 / z) ** 2 / D / 3600;
-    return { q: `A gear of ${sig(C0)}% carbon steel sits in a furnace at ${T} °C that holds its surface at ${Cs}% carbon. How long until the carbon reaches ${sig(C)}% at a depth of ${sig(x)} mm? Use D₀ = 2.3 × 10⁻⁵ m²/s, Q = 148 kJ/mol and erf(${z}) = ${e}.`, unit: 'h', ans: t,
+    return { q: `A gear of ${sig(C0)}% carbon steel sits in a furnace at ${T} °C that holds its surface at ${Cs}% carbon. How long until the carbon reaches ${sig(C)}% at a depth of ${sig(x)} mm? Use D₀ = 2.3 × 10⁻⁵ m²/s, Q = 148 kJ/mol, and erf(${z}) = ${e}.`, unit: 'h', ans: t,
       hint: '(C<sub>s</sub> − C)/(C<sub>s</sub> − C₀) = erf(x/2√(Dt)). Find D at this temperature, find the bracket, then solve for t.', steps: [`D = D₀ exp(−Q/RT) = ${sig(D * 1e12)} × 10⁻¹² m²/s`, `(${Cs} − ${sig(C)})/(${Cs} − ${sig(C0)}) = ${e}, so x/2√(Dt) = ${z}`, `t = x²/(4·${z}²·D) = <b>${sig(t)} h</b>`] }; } },
   { id: 'sa-volume', topic: 'stability', name: 'Size of the tail', g(p) {
     const S = p(10, 30, 1), c = p(1, 2, .1), l = p(3, 7, .5), V = p(.4, .8, .05), v = V * S * c / l;
@@ -796,7 +796,7 @@ const SKILLS = [
       hint: 'V<sub>H</sub> = S<sub>t</sub>l<sub>t</sub>/(Sc). A longer arm lets you use a smaller tail.', steps: [`S<sub>t</sub> = V<sub>H</sub>Sc/l<sub>t</sub> = ${sig(V)}·${S}·${sig(c)}/${sig(l)}`, `= <b>${sig(v)} m²</b>`] }; } },
   { id: 'sa-neutral', topic: 'stability', name: 'Finding the neutral point', g(p) {
     const V = p(.4, .8, .05), at = p(3.2, 4.4, .2), a = p(4.8, 5.8, .2), e = p(.3, .5, .05), v = (.25 + V * at / a * (1 - e)) * 100;
-    return { q: `A plane has V<sub>H</sub> = ${sig(V)}, a tail lift slope a<sub>t</sub> = ${sig(at)} per radian and a whole-plane lift slope a = ${sig(a)} per radian. The wing’s downwash takes away e = ${sig(e)} of the tail’s change in angle. The wing’s lift acts at 25% of the chord. Where is the neutral point?`, unit: '% chord', ans: v,
+    return { q: `A plane has V<sub>H</sub> = ${sig(V)}, a tail lift slope a<sub>t</sub> = ${sig(at)} per radian, and a whole-plane lift slope a = ${sig(a)} per radian. The wing’s downwash takes away e = ${sig(e)} of the tail’s change in angle. The wing’s lift acts at 25% of the chord. Where is the neutral point?`, unit: '% chord', ans: v,
       hint: 'h<sub>n</sub> = h<sub>ac</sub> + V<sub>H</sub>(a<sub>t</sub>/a)(1 − e).', steps: [`V<sub>H</sub>(a<sub>t</sub>/a)(1 − e) = ${sig(V * at / a * (1 - e))}`, `h<sub>n</sub> = 0.25 + ${sig(V * at / a * (1 - e))} = <b>${sig(v)}% of the chord</b>`] }; } },
   { id: 'sa-load', topic: 'stability', name: 'Loading the back seat', g(p) {
     const m = p(900, 1300, 50), h = p(20, 30, 1), b = p(60, 120, 5), d = p(.8, 1.4, .1), c = 1.5, hn = p(42, 52, 1), nh = h + b * d / (m + b) / c * 100;

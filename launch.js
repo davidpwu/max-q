@@ -90,7 +90,7 @@ const Launch = (() => {
 
   function load() {
     if (sc || loading) return; loading = true; $('l-load3d').hidden = false; const fail = t => { loading = false; $('l-load3d').textContent = t; };
-    const go = () => { try { sc = new LaunchScene($('l-gl')); $('l-gl').addEventListener('webglcontextlost', e => { e.preventDefault(); $('l-load3d').hidden = false; $('l-load3d').textContent = 'The 3D view stopped. Reload the page to fly again.'; paused = true; }); $('l-load3d').hidden = true; $('l-go').disabled = false; fresh(); } catch (e) { console.error(e); sc = null; fail('This browser can’t show 3D graphics. Try a recent version of Chrome, Edge, Firefox or Safari.'); } };
+    const go = () => { try { sc = new LaunchScene($('l-gl')); $('l-gl').addEventListener('webglcontextlost', e => { e.preventDefault(); $('l-load3d').hidden = false; $('l-load3d').textContent = 'The 3D view stopped. Reload the page to fly again.'; paused = true; }); $('l-load3d').hidden = true; $('l-go').disabled = false; fresh(); } catch (e) { console.error(e); sc = null; fail('This browser can’t show 3D graphics. Try a recent version of Chrome, Edge, Firefox, or Safari.'); } };
     if (window.THREE) return go(); const e = document.createElement('script'); e.src = LIB; e.onload = () => (document.fonts ? document.fonts.load('700 40px B612').catch(() => {}) : Promise.resolve()).then(go); e.onerror = () => fail('The 3D library didn’t load. Check your connection and reload.'); document.head.append(e);
   }
   function show() { if (shown) return; shown = true; load(); last = performance.now(); raf = requestAnimationFrame(tick); }

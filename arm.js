@@ -37,7 +37,7 @@ const Arm = (() => {
   function pose(p, jump) { const job = c.job; Object.assign(c, DEF, p, { target: [...(p.target || HOME)] }); opt.ellipse = !!p.ellipse; opt.torque = !!p.torque; if (jump || job !== c.job || s.stopped) fresh(); mode(); draw(); }
   function load() {
     if (sc || loading) return; loading = true; $('arm-load3d').hidden = false; const fail = t => { loading = false; $('arm-load3d').textContent = t; };
-    const start = () => { try { sc = new (defineArmScene())($('arm-gl')); $('arm-gl').addEventListener('webglcontextlost', e => { e.preventDefault(); $('arm-load3d').hidden = false; $('arm-load3d').textContent = 'The 3D view stopped. Reload the page to carry on.'; }); $('arm-load3d').hidden = true; mode(); } catch (e) { console.error(e); sc = null; fail('This browser can’t show 3D graphics. Try a recent version of Chrome, Edge, Firefox or Safari.'); } };
+    const start = () => { try { sc = new (defineArmScene())($('arm-gl')); $('arm-gl').addEventListener('webglcontextlost', e => { e.preventDefault(); $('arm-load3d').hidden = false; $('arm-load3d').textContent = 'The 3D view stopped. Reload the page to carry on.'; }); $('arm-load3d').hidden = true; mode(); } catch (e) { console.error(e); sc = null; fail('This browser can’t show 3D graphics. Try a recent version of Chrome, Edge, Firefox, or Safari.'); } };
     if (window.THREE) return start(); const e = document.createElement('script'); e.src = LIB; e.onload = start; e.onerror = () => fail('The 3D library didn’t load. Check your connection and reload.'); document.head.append(e);
   }
   function show() { if (shown) return; shown = true; load(); last = performance.now(); raf = requestAnimationFrame(tick); }

@@ -31,6 +31,7 @@ The owner chose the audience, the depth, the finished topic list and the colors.
 - **Accessible and still advanced.** Front-page questions and lessons use everyday words. The derivations and advanced problems stay at university level. Don't water down one end to serve the other.
 - **Surprise over coverage.** Each topic opens with a question that makes someone think "wait, really?"
 - **The topic list is finished.** The owner asked for it to match a Princeton mechanical and aerospace degree, and the comparison is below. Improve what's there before adding more. General physics, chemistry and biology were considered and left out.
+- **Use Oxford commas** on the page: "beams, wings, and orbits".
 - **Not green.** The owner doesn't want it to look like Due Back, a separate project of theirs. The look is blue graph paper, or a navy blueprint in dark mode.
 - **Red means something.** It marks loads, forces, limits and the point being controlled. Don't use it as decoration. The exception is temperature shading.
 - **Be honest about limits.** Every page has a "Where it stops working" section. If you simplify something, say so there.

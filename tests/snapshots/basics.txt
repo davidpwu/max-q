@@ -31,8 +31,8 @@ beam-moment 2.000 376.000 A 6 m cantilever carries 20 kN at its free tip and 2 k
 beam-stress 3.550 183.673 A solid rectangular section 90 mm wide and 160 mm deep carries a bending moment of 18 kN·m about its strong axis. What is the peak bending stress?
 beam-deflection 0.031 52.419 A 2 m cantilever of steel (E = 200 GPa) has a 50 × 180 mm section (width × depth). What is the tip deflection under a 3.5 kN tip load?
 wing-lift 1.327 257.985 A wing of 34 m² flies at 70 m/s in air of density 1.007 kg/m³ with C<sub>L</sub> = 0.5. How much lift does it make?
-wing-slope 0.219 1.210 A wing has aspect ratio 11, span efficiency e = 0.8 and zero-lift angle −3°. Starting from the thin-airfoil slope of 2π per radian, what is C<sub>L</sub> at α = 8°?
-wing-drag 7.506 23.595 An aircraft has C<sub>D0</sub> = 0.02, aspect ratio 13 and e = 0.8. What is its lift-to-drag ratio at C<sub>L</sub> = 0.9?
+wing-slope 0.219 1.210 A wing has aspect ratio 11, span efficiency e = 0.8, and zero-lift angle −3°. Starting from the thin-airfoil slope of 2π per radian, what is C<sub>L</sub> at α = 8°?
+wing-drag 7.506 23.595 An aircraft has C<sub>D0</sub> = 0.02, aspect ratio 13, and e = 0.8. What is its lift-to-drag ratio at C<sub>L</sub> = 0.9?
 wing-stall 12.778 79.243 An aircraft weighs 22 kN, with 26 m² of wing and C<sub>L,max</sub> = 1.4. What is its stall speed at sea level (ρ = 1.225 kg/m³) in a turn at a load factor of 1.5?
 orbit-speed 6.898 7.784 What is the speed of a satellite in a circular Earth orbit at 1450 km altitude? Use μ = 398,600 km³/s² and R<sub>E</sub> = 6,378 km.
 orbit-period 96.684 363.698 An Earth orbit has a perigee altitude of 750 km and an apogee altitude of 16000 km. What is its period? Use μ = 398,600 km³/s² and R<sub>E</sub> = 6,378 km.
@@ -43,7 +43,7 @@ cycle-otto 54.084 64.155 What is the ideal thermal efficiency of an air-standard
 cycle-compressor 424.992 962.836 A compressor takes in air at 300 K and raises its pressure by a factor of 25. Its isentropic efficiency is 0.8. What is the exit temperature? Use k = 1.4.
 cycle-brayton 213.587 574.480 An ideal Brayton cycle takes in air at 300 K, with a pressure ratio of 20 and a turbine inlet temperature of 1500 K. What is the net work per kilogram of air? Use c<sub>p</sub> = 1.005 kJ/(kg·K) and k = 1.4.
 control-frequency 0.356 11.254 A 14 kg mass hangs on a spring of stiffness 3900 N/m. What is its undamped natural frequency in hertz?
-control-damping 0.023 4.101 A system has m = 7 kg, c = 16 N·s/m and k = 650 N/m. What is its damping ratio?
+control-damping 0.023 4.101 A system has m = 7 kg, c = 16 N·s/m, and k = 650 N/m. What is its damping ratio?
 control-overshoot 4.599 72.925 A standard second-order system has a damping ratio of 0.5. By what percentage does its step response overshoot?
 control-error 2.439 83.333 A spring-loaded positioner of stiffness 35 N/m is driven by a proportional controller with K<sub>p</sub> = 160 N/m. For a constant target, what is the steady-state error as a percentage of the target?
 mat-elastic 0.068 11.495 A aluminum (E = 72 GPa) rod 17 mm in diameter and 4 m long carries 6 kN in tension. How much does it stretch, assuming it stays elastic?
@@ -69,8 +69,8 @@ rot-spinup 0.105 304.944 A solid disc flywheel has a mass of 60 kg and a radius 
 rot-pendulum 0.964 2.741 A uniform rod 1.5 m long swings from a pivot 0.6 m from its center. What is the period of small swings? Use g = 9.81 m/s².
 rot-wheel 0.500 600.000 A satellite at rest has a moment of inertia of 150 kg·m². It spins up an internal wheel of 0.04 kg·m² to 1,500 rpm, measured against the stars. How long does the satellite take to turn 120°? Ignore the spin-up time.
 rot-gyro 0.039 9.992 A 2.5 kg solid disc of radius 0.2 m spins at 4,500 rpm on a light horizontal axle. The axle is held at one end, 0.05 m from the disc. How fast does the axle swing around the support? Use g = 9.81 m/s².
-col-slender 14.428 491.539 A tube has an outer diameter of 80 mm, a wall 5 mm thick and a length of 1.5 m. It is fixed at the base and free on top. What is its slenderness ratio KL/r<sub>g</sub>?
-col-euler 0.243 34.882 A solid round aluminum rod (E = 69 GPa) is 28 mm across, 1.75 m long and pinned at both ends. At what compressive load does it buckle?
+col-slender 14.428 491.539 A tube has an outer diameter of 80 mm, a wall 5 mm thick, and a length of 1.5 m. It is fixed at the base and free on top. What is its slenderness ratio KL/r<sub>g</sub>?
+col-euler 0.243 34.882 A solid round aluminum rod (E = 69 GPa) is 28 mm across, 1.75 m long, and pinned at both ends. At what compressive load does it buckle?
 shaft-stress 1.490 319.492 A hollow shaft has an outer diameter of 70 mm and an inner diameter of 56 mm. It carries 350 N·m of torque. What is the largest shear stress?
 shaft-twist 0.185 33.254 A solid aluminum shaft (G = 26 GPa) is 40 mm across and 1.75 m long. How far does 250 N·m twist it?
 shaft-power 10.339 68.699 A solid shaft must deliver 70 kW at 2,500 rpm without the shear stress passing 40 MPa. How wide must it be?
@@ -93,7 +93,7 @@ adv-shock 84.393 995.197 A supersonic wind tunnel’s nozzle is designed for Mac
 mp-wrench 10.854 712.950 An M16 bolt has a stress area of 157 mm² and a proof strength of 970 MPa. What wrench torque tightens it to 75% of proof? Use T = 0.2Fd.
 mp-share 20.600 64.500 A bolt is tightened to 50 kN. The bolt supplies 26% of the joint’s stiffness, and the plates supply the rest. A 7 kN pull is then applied to the joint. What is the force in the bolt?
 mp-gear 7.333 480.000 A motor gives 15 N·m to a gear with 25 teeth, which drives one with 102 teeth. Ignoring friction, what torque comes out?
-mp-tooth 4.283 510.204 A gear has 24 teeth, a module of 3.5 mm and a face 35 mm wide. It carries 25 N·m. Use the Lewis equation with Y = 0.337 to find the bending stress in a tooth. Ignore dynamic effects.
+mp-tooth 4.283 510.204 A gear has 24 teeth, a module of 3.5 mm, and a face 35 mm wide. It carries 25 N·m. Use the Lewis equation with Y = 0.337 to find the bending stress in a tooth. Ignore dynamic effects.
 mp-life 37.037 222222.222 A ball bearing is rated at 24 kN for a million turns. It carries 4.5 kN at 1,200 rpm. For how many hours will 90% of these bearings last?
 adv-bolt 0.982 11.578 A class 8.8 M16 bolt (stress area 157 mm², proof strength 600 MPa) is tightened to 75% of proof. Its stiffness is 250 N/µm, and the plates it clamps are 5 times stiffer. The joint is pulled by a force that cycles between 0 and 21 kN. Find the safety factor against fatigue with the Goodman line, using S<sub>e</sub> = 129 MPa and S<sub>u</sub> = 830 MPa. The preload stays constant.
 tw-hoop 14.000 180.000 An airliner cabin is a cylinder of radius 2.5 m with a skin 1.25 mm thick. The inside is 55 kPa above the outside. What is the hoop stress in the skin?
@@ -107,10 +107,10 @@ sat-battery 125.000 3083.333 A satellite uses 750 W through 36 min of shadow. To
 sat-temp 160.692 482.075 A small sphere floats in sunlight far from any planet. It absorbs 70% of sunlight and has an infrared emissivity of 0.7. Heat spreads evenly through it. What temperature does it settle at? Use 1,361 W/m² and σ = 5.67×10⁻⁸ W/m²K⁴.
 sat-gain 13.373 53.373 A dish antenna is 3.6 m wide and 55% efficient. What is its gain at 10 GHz, in decibels?
 adv-propped 1.500 102.000 A cantilever 6 m long is fixed at the left wall and carries 10 kN/m over its full length. A rigid prop also supports it 3.6 m from the wall, with no gap. What force does the prop carry?
-adv-glide 14.603 80.321 An aircraft weighs 15 kN, with S = 26 m², aspect ratio 10, e = 0.85 and C<sub>D0</sub> = 0.024. The engine quits at 0 m, where ρ = 1.225 kg/m³. What speed gives the longest glide in still air?
+adv-glide 14.603 80.321 An aircraft weighs 15 kN, with S = 26 m², aspect ratio 10, e = 0.85, and C<sub>D0</sub> = 0.024. The engine quits at 0 m, where ρ = 1.225 kg/m³. What speed gives the longest glide in still air?
 adv-mission 471.592 13543.681 A spacecraft must arrive with a mass of 3,500 kg after a Hohmann transfer from a 500 km to a 29,000 km circular orbit. Its engine has I<sub>sp</sub> = 330 s. How much propellant do both burns use? Use μ = 398,600 km³/s², R<sub>E</sub> = 6,378 km and g₀ = 9.81 m/s².
 adv-brayton 25.023 47.247 A gas turbine takes in air at 300 K with a pressure ratio of 16 and a turbine inlet temperature of 1600 K. The compressor is 82% efficient and the turbine 90% (both isentropic). What is the cycle’s thermal efficiency? Use k = 1.4 and constant c<sub>p</sub>.
-adv-gains 125.000 9000.000 A mass-spring-damper has m = 4 kg, c = 3.5 N·s/m and k = 10 N/m. Choose K<sub>p</sub> and K<sub>d</sub> to give ω<sub>n</sub> = 8 rad/s and ζ = 0.5 with no integral action. Then add integral action. What K<sub>i</sub> puts the loop on the edge of instability?
+adv-gains 125.000 9000.000 A mass-spring-damper has m = 4 kg, c = 3.5 N·s/m, and k = 10 N/m. Choose K<sub>p</sub> and K<sub>d</sub> to give ω<sub>n</sub> = 8 rad/s and ζ = 0.5 with no integral action. Then add integral action. What K<sub>i</sub> puts the loop on the edge of instability?
 adv-paris 39737.886 2144928.947 An inspection could miss an edge crack up to 1.5 mm long. The stress cycles between 0 and 180 MPa, and K<sub>Ic</sub> = 50 MPa·√m. Crack growth follows da/dN = 10⁻¹¹(ΔK)³, in m/cycle with ΔK in MPa·√m. How many cycles until fracture? Use ΔK = 1.12Δσ√(πa).
 adv-cells 3.635 174.684 A wing box has two closed cells side by side, sharing one vertical web. Both are 180 mm tall. One is 300 mm wide and the other is 400 mm wide. Every wall is 2 mm thick. The box carries 3 kN·m of torque. What is the shear stress in the outer walls of the wider cell?
 adv-link 0.121 27062.934 A satellite transmits 7 W at 6 GHz through a 13 dBi antenna. The ground station is 900 km away with a 33 dBi dish and a system noise temperature of 260 K. Other losses are 4 dB. The receiver needs an E<sub>b</sub>/N₀ of 9 dB, margin included. What is the highest data rate?
@@ -120,19 +120,19 @@ adv-pump 1.735 13.050 A pump delivers H = 55 − 0.07Q² (H in m, Q in L/s). It 
 adv-hx 0.742 35.766 Oil (c = 2.1 kJ/kg·K) flows at 1.5 kg/s and must cool from 130 to 80 °C. Water (c = 4.18 kJ/kg·K) enters at 15 °C at 2.1 kg/s, in counterflow. U = 400 W/m²·K. What area does the heat exchanger need?
 adv-maxq 1.532 2.293 A rocket climbs straight up with constant net acceleration through air with ρ = 1.225·e^(−h/H) kg/m³ and H = 8.5 km. Its structure can take 34 kPa of dynamic pressure. What is the largest thrust-to-weight ratio it can hold? Use g = 9.81 m/s² and ignore drag.
 st-weld 4.679 176.604 A bar is pulled with a stress of 150 MPa along its length. A weld crosses it, and the direction square to the weld is 60° from the pull. How much stress pulls the weld open?
-st-principal 48.284 212.956 A point feels σ<sub>x</sub> = 120 MPa, σ<sub>y</sub> = 50 MPa and τ<sub>xy</sub> = 35 MPa. What is the largest tension on any cut through it?
+st-principal 48.284 212.956 A point feels σ<sub>x</sub> = 120 MPa, σ<sub>y</sub> = 50 MPa, and τ<sub>xy</sub> = 35 MPa. What is the largest tension on any cut through it?
 st-vm 0.965 8.660 A shaft’s surface feels a bending stress of 160 MPa and a twisting shear stress of 85 MPa. The steel yields at 300 MPa. What is the safety factor by the von Mises rule?
 st-hole 7.895 500.000 A wide plate 180 mm across and 4 mm thick is pulled with 29 kN. It has a small 12 mm hole in the middle. Using the stress far from the hole and K<sub>t</sub> = 3, what is the stress at the edge of the hole?
 st-thermal 24.150 144.000 A copper bar fits exactly between two rigid walls. It warms up by 50 °C. With E = 120 GPa and α = 17 × 10⁻⁶ per °C, how large is the compressive stress?
-adv-rosette 55.710 244.849 Three strain gauges on a steel part point at 0°, 45° and 90°. They read 700, 200 and 100 microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?
+adv-rosette 55.710 244.849 Three strain gauges on a steel part point at 0°, 45°, and 90°. They read 700, 200 an,d 100 microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?
 mi-lever 12.346 87.179 An alloy with 38% nickel has separated into two phases. One holds 19% nickel and the other 83%. What percentage of the alloy is the low-nickel phase?
 mi-pearl 10.569 91.870 A steel with 0.5% carbon cools slowly to just below 727 °C. How much of it is pearlite? Use 0.022% for ferrite and 0.76% for pearlite.
 mi-grain 83.541 520.000 A metal has σ₀ = 100 MPa and k<sub>y</sub> = 0.7 MPa·√m. What is its yield strength with grains 20 µm across?
 mi-density 2.652 19.292 Tungsten forms body-centered cubic crystals, with 2 atoms in each cube. At a certain temperature the cube is 0.31792 nm wide. The atoms weigh 183.84 g/mol. What is the density?
 mi-diffuse 1.311 67.641 Atoms diffuse through a metal with an activation energy of 160 kJ/mol. How many times faster do they spread at 920 °C than at 860 °C?
-adv-case 1.086 116.196 A gear of 0.2% carbon steel sits in a furnace at 970 °C that holds its surface at 1.1% carbon. How long until the carbon reaches 0.65% at a depth of 1.3 mm? Use D₀ = 2.3 × 10⁻⁵ m²/s, Q = 148 kJ/mol and erf(0.4769) = 0.5.
+adv-case 1.086 116.196 A gear of 0.2% carbon steel sits in a furnace at 970 °C that holds its surface at 1.1% carbon. How long until the carbon reaches 0.65% at a depth of 1.3 mm? Use D₀ = 2.3 × 10⁻⁵ m²/s, Q = 148 kJ/mol, and erf(0.4769) = 0.5.
 sa-volume 0.629 14.693 A wing has an area of 24 m² and a chord of 1.8 m. The tail sits 3.5 m behind it. How big must the tail be for a tail volume ratio V<sub>H</sub> of 0.65?
-sa-neutral 36.034 76.333 A plane has V<sub>H</sub> = 0.7, a tail lift slope a<sub>t</sub> = 4.2 per radian and a whole-plane lift slope a = 5 per radian. The wing’s downwash takes away e = 0.45 of the tail’s change in angle. The wing’s lift acts at 25% of the chord. Where is the neutral point?
+sa-neutral 36.034 76.333 A plane has V<sub>H</sub> = 0.7, a tail lift slope a<sub>t</sub> = 4.2 per radian, and a whole-plane lift slope a = 5 per radian. The wing’s downwash takes away e = 0.45 of the tail’s change in angle. The wing’s lift acts at 25% of the chord. Where is the neutral point?
 sa-load 3.000 28.557 A 1,200 kg plane balances at 28% of its 1.5 m chord. A 70 kg passenger sits down 1.2 m behind that point. The neutral point is at 42%. What static margin is left?
 sa-tail 0.138 1.500 A plane weighs 13 kN and balances 0.2 m ahead of its wing’s lift. The curved wing also makes a nose-down moment of 1.1 kN·m. The tail is 4 m behind the wing’s lift. How hard must the tail push down?
 sa-phugoid 13.587 113.223 A plane cruising at 185 m/s gets nudged and starts slowly trading height for speed and back. About how long does each swoop take?
