@@ -457,7 +457,28 @@ const DRAW = {
     task('materials', s.service === 400 && s.crackLen === 2 && s.alloy === 'ti64');
   },
 };
-const draw = id => { const svg = $('f-' + id), W = svg.parentElement.clientWidth; if (W) DRAW[id](svg, W); };
+const draw = id => { const svg = $('f-' + id), W = svg.parentElement.clientWidth; if (W) { DRAW[id](svg, W); live(id); } };
+
+// Letters and live numbers beside every equation. The words come from symbols.js.
+const ALL = ['launch', 'catch', 'arm', ...TOPICS], FLY = { launch: () => Launch._.s, catch: () => Catch._.s, arm: () => Arm._.s };
+const sliderName = (id, k) => k && CONTROLS[id] && CONTROLS[id].find(c => c[0] === k)?.[1];
+const letters = (id, keys, dict, signs = []) => keys.length + signs.length ? `<dl class="sy">${keys.map(k => { const [what, unit, ctl] = dict[k], n = sliderName(id, ctl); return `<div><dt>${symHtml(k)}</dt><dd>${what} <small>${unit === 'none' ? '(no unit)' : `(${unit})`}${n ? ` Slider: ${n}` : ''}</small></dd></div>`; }).join('')}${signs.map(n => `<div><dt>${n[1]}</dt><dd>${n[2]}</dd></div>`).join('')}</dl>` : '';
+function keys(id) {
+  const D = symDict(id), seen = new Set(), fresh = (html, dict) => findNotation(html, dict).filter(n => !seen.has(n[1]) && seen.add(n[1]));
+  document.querySelectorAll(`#v-${id} .eq li`).forEach((li, i) => { const b = li.querySelector('b'), q = SYMBOLS[id].eq[i]; b.insertAdjacentHTML('afterend', `<p>${q.words}</p>${letters(id, equationSymbols(id, b.innerHTML), D, fresh(b.innerHTML, D))}<p class="now"><small>${q.eg ? 'Example' : FLY[id] ? 'Right now' : 'With your settings'}</small><span id="e-${id}-${i}">${cap(q.eg || '')}</span></p>`); });
+  const E = symDict(id, 'deep'), old = new Set(); seen.clear();
+  $('d-' + id).querySelector('ol').insertAdjacentHTML('beforebegin', `<p class="need">Math you’ll need: ${SYMBOLS[id].math}. Each step explains its new letters.</p>`);
+  $('d-' + id).querySelectorAll('li').forEach(li => { const b = li.querySelector('b'); b.insertAdjacentHTML('afterend', letters(id, equationSymbols(id, b.innerHTML, 'deep').filter(k => !old.has(k) && old.add(k)), E, fresh(b.innerHTML, E))); });
+  const done = new Set(); for (const [k, v] of Object.entries(D)) if (v[2] && v[2] !== 'ratio' && !done.has(v[2]) && done.add(v[2])) document.querySelector(`label[for=n-${v[2]}]`)?.insertAdjacentHTML('beforeend', ` <var>${symHtml(k)}</var>`);
+}
+const cap = t => t.replace(/^(?:[a-z]{2,}(?=[ :,])|a(?= [a-z0-9]))/, w => w[0].toUpperCase() + w.slice(1));
+const liveAt = {}, liveWait = {};
+function live(id) { // at most eight times a second
+  const wait = 120 - (performance.now() - (liveAt[id] || -1e3)); if (wait > 0) { liveWait[id] ||= setTimeout(() => { liveWait[id] = 0; live(id); }, wait); return; }
+  if ($('v-' + id).hidden || !$(`e-${id}-0`)) return; liveAt[id] = performance.now();
+  const s = FLY[id] ? FLY[id]() : S[id], r = LIVE[id](s, id === 'arm' && Arm._.c); SYMBOLS[id].eq.forEach((q, i) => { if (!q.now) return; const t = cap(q.now(s, r)[0]), e = $(`e-${id}-${i}`); if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = t; } });
+}
+setInterval(() => { for (const id in FLY) if (!$('v-' + id).hidden) live(id); }, 400);
 
 const toR = (c, v) => c[6] ? 1000 * Math.log(v / c[2]) / Math.log(c[3] / c[2]) : v;
 const fromR = (c, v) => c[6] ? +(Math.round(c[2] * (c[3] / c[2]) ** (v / 1000) / c[4]) * c[4]).toFixed(3) : +v;
@@ -548,8 +569,8 @@ function nextSkill(view, last) {
 }
 const ask = (view, id) => { Q[view] = { id: id || nextSkill(view, Q[view]?.id), seed: Math.random() * 2 ** 31 | 0, text: '', tries: 0 }; quiz(view); };
 function quiz(view) {
-  const st = Q[view], q = makeQuestion(st.id, st.seed), sk = SKILLS.find(s => s.id === st.id), box = document.querySelector(`[data-q=${view}]`);
-  box.innerHTML = `${sk.adv ? '<p class="tag">Advanced</p>' : ''}<h2>${sk.name}</h2><p>${q.q}</p><form class="row"><input id="a-${view}" inputmode="text" autocomplete="off" aria-label="Your answer" placeholder="Answer" ${st.done ? 'disabled' : ''}><span>${q.unit}</span><button class="go" ${st.done ? 'hidden' : ''}>Check</button></form>
+  const st = Q[view], q = makeQuestion(st.id, st.seed), sk = SKILLS.find(s => s.id === st.id), box = document.querySelector(`[data-q=${view}]`), text = [q.q, ...(st.hint || st.done ? [q.hint] : []), ...(st.done ? q.steps : [])].join(' ; '), known = letters('', problemSymbols(sk.id, sk.topic, text), symDict(sk.topic, 0, sk.id));
+  box.innerHTML = `${sk.adv ? '<p class="tag">Advanced</p>' : ''}<h2>${sk.name}</h2><p>${q.q}</p>${known ? `<div class="lk"><small>What the letters mean</small>${known}</div>` : ''}<form class="row"><input id="a-${view}" inputmode="text" autocomplete="off" aria-label="Your answer" placeholder="Answer" ${st.done ? 'disabled' : ''}><span>${q.unit}</span><button class="go" ${st.done ? 'hidden' : ''}>Check</button></form>
    <p class="say ${st.ok ? 'ok' : 'no'}" role="status">${st.msg || ''}</p>${st.hint && !st.done ? `<p>Hint: ${q.hint}</p>` : ''}${st.done ? `<ol>${q.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}
    <div class="row">${st.done ? '<button class="go" data-do="next">Next problem</button>' : `${st.hint ? '' : '<button data-do="hint">Hint</button>'}<button data-do="solve">Show solution</button>`}</div><small>Answers within 2% count. Using a hint is fine.</small>`;
   const inp = $('a-' + view); inp.value = st.text; inp.oninput = () => st.text = inp.value;
@@ -599,7 +620,7 @@ function start(d) {
   prog = old.prog || {}; for (const id of TOPICS) S[id] = { ...START[id], ...old.S?.[id], ...d?.S?.[id] };
   G = d?.G || old.G || {}; Launch.init(); Catch.init(); Arm.init();
   for (const id of ['launch', 'catch', 'arm', ...TOPICS]) document.querySelector(`#v-${id} .task`).insertAdjacentHTML('afterend', `<details class="deep" id="d-${id}"><summary>${DEEP[id].title}</summary><ol>${DEEP[id].steps.map(([t, e]) => `<li><span>${t}</span><b>${e}</b></li>`).join('')}</ol></details>`);
-  TOPICS.forEach(id => { controls(id); show(id); guide(id); }); guide('arm');
+  TOPICS.forEach(controls); ALL.forEach(keys); TOPICS.forEach(id => { show(id); guide(id); }); guide('arm');
   for (const id in PLAY) $('play-' + id).onclick = () => play(id);
   for (const v of ['launch', 'catch', 'arm', ...TOPICS, 'review']) { if (d?.Q?.[v] && SKILLS.some(s => s.id === d.Q[v].id)) { Q[v] = d.Q[v]; quiz(v); } else ask(v); }
   skills(); $('skills').onclick = e => { const s = e.target.dataset.s; if (s) { ask('review', s); document.querySelector('[data-q=review]').scrollIntoView({ block: 'nearest' }); $('a-review').focus({ preventScroll: true }); } };

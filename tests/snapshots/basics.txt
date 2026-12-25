@@ -69,7 +69,7 @@ rot-spinup 0.105 304.944 A solid disc flywheel has a mass of 60 kg and a radius 
 rot-pendulum 0.964 2.741 A uniform rod 1.5 m long swings from a pivot 0.6 m from its center. What is the period of small swings? Use g = 9.81 m/s².
 rot-wheel 0.500 600.000 A satellite at rest has a moment of inertia of 150 kg·m². It spins up an internal wheel of 0.04 kg·m² to 1,500 rpm, measured against the stars. How long does the satellite take to turn 120°? Ignore the spin-up time.
 rot-gyro 0.039 9.992 A 2.5 kg solid disc of radius 0.2 m spins at 4,500 rpm on a light horizontal axle. The axle is held at one end, 0.05 m from the disc. How fast does the axle swing around the support? Use g = 9.81 m/s².
-col-slender 14.428 491.539 A tube has an outer diameter of 80 mm, a wall 5 mm thick and a length of 1.5 m. It is fixed at the base and free on top. What is its slenderness ratio KL/r?
+col-slender 14.428 491.539 A tube has an outer diameter of 80 mm, a wall 5 mm thick and a length of 1.5 m. It is fixed at the base and free on top. What is its slenderness ratio KL/r<sub>g</sub>?
 col-euler 0.243 34.882 A solid round aluminum rod (E = 69 GPa) is 28 mm across, 1.75 m long and pinned at both ends. At what compressive load does it buckle?
 shaft-stress 1.490 319.492 A hollow shaft has an outer diameter of 70 mm and an inner diameter of 56 mm. It carries 350 N·m of torque. What is the largest shear stress?
 shaft-twist 0.185 33.254 A solid aluminum shaft (G = 26 GPa) is 40 mm across and 1.75 m long. How far does 250 N·m twist it?
@@ -101,7 +101,7 @@ tw-bredt 2.469 166.667 A closed rectangular box is 650 mm by 180 mm, measured to
 tw-twist 0.077 13.263 A closed aluminum box (G = 28 GPa) is 500 mm by 220 mm to the middle of its 1.5 mm walls, and 2 m long. How far does 7 kN·m twist it?
 tw-open 1.667 160.714 A C-channel has two 70 mm flanges and a 180 mm web, all 2.5 mm thick. It carries 20 N·m of pure torque and its ends are free to warp. What is the largest shear stress?
 tw-panel 6.738 263.193 A long aluminum skin panel (E = 73 GPa, ν = 0.33) is 2.25 mm thick, with stringers 160 mm apart. Treat its edges as simply supported, so k = 4. At what compressive stress does it buckle elastically?
-sat-shadow 34.819 36.589 A satellite is in a circular orbit 1,500 km up, with the sun in the plane of its orbit. How long does it spend in Earth’s shadow on each orbit? Use R = 6,378 km and μ = 398,600 km³/s². Treat the shadow as a cylinder.
+sat-shadow 34.819 36.589 A satellite is in a circular orbit 1,500 km up, with the sun in the plane of its orbit. How long does it spend in Earth’s shadow on each orbit? Use R<sub>E</sub> = 6,378 km and μ = 398,600 km³/s². Treat the shadow as a cylinder.
 sat-panel 0.369 6.371 A satellite uses a steady 750 W. Each orbit has 58 min of sun and 36 min of shadow. Its panels always face the sun and turn 26% of the light into power. 90% of the energy sent through the battery comes back. What panel area does it need? Sunlight is 1,361 W/m².
 sat-battery 125.000 3083.333 A satellite uses 750 W through 36 min of shadow. To last for years, its battery should give up no more than 25% of its charge each time. What capacity does it need? Ignore discharge losses.
 sat-temp 160.692 482.075 A small sphere floats in sunlight far from any planet. It absorbs 70% of sunlight and has an infrared emissivity of 0.7. Heat spreads evenly through it. What temperature does it settle at? Use 1,361 W/m² and σ = 5.67×10⁻⁸ W/m²K⁴.

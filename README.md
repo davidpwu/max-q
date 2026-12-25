@@ -34,7 +34,7 @@ The owner chose the audience, the depth, the finished topic list and the colors.
 - **Not green.** The owner doesn't want it to look like Due Back, a separate project of theirs. The look is blue graph paper, or a navy blueprint in dark mode.
 - **Red means something.** It marks loads, forces, limits and the point being controlled. Don't use it as decoration. The exception is temperature shading.
 - **Be honest about limits.** Every page has a "Where it stops working" section. If you simplify something, say so there.
-- **No personal details and no real company branding** on the page. The ships are original designs with typical numbers.
+- **No personal details and no real company branding** on the page. The ships are original designs with typical numbers. The one exception, at the owner’s request: the About page says it was made by someone with a degree in Mechanical and Aerospace Engineering.
 
 ## What each file does
 
@@ -45,6 +45,7 @@ The owner chose the audience, the depth, the finished topic list and the colors.
 | `app.js` | Settings and sliders for each topic, the drawings (`DRAW`), lessons, quizzes, saved progress and page switching |
 | `lessons.js` | The four guess-first questions for each topic |
 | `deep.js` | The seven-step derivations |
+| `symbols.js` | What every letter means, each recap equation in words, and the live numbers under it |
 | `launchsim.js` | Rocket launch physics, with no graphics |
 | `launch.js` | Launch page: controls, messages, sound and debrief |
 | `scene.js` | The 3D world for the launch. Its sky, sea, smoke and flames are shared with the catch |
@@ -80,6 +81,7 @@ The pieces of a topic:
 3. **`DRAW.<id>(svg, W)`** in `app.js`: draws the picture as SVG, fills the readouts with `outs()` and checks the challenge with `task()`. `W` is the available width, and panels stack below 560.
 4. **Lesson** in `lessons.js`: four questions. `from` and `to` are changes to `START`. The model glides from one to the other when someone answers.
 5. **Derivation** in `deep.js`: seven steps, each with a plain-language reason and the math.
+   **Letters** in `symbols.js`: every letter in an equation, derivation or problem needs a meaning and a unit, and every recap equation needs words plus live numbers (`now`) or a fixed example (`eg`). Don't use one letter for two things on the same page. `tests/symbols.js` fails if anything is missing or a live number disagrees with the model.
 6. **Problems** in `math.js` under `SKILLS`: at least three basic problems and one advanced (`adv: 1`). Each generates new numbers and returns the question, answer, hint and worked steps.
 7. **Page section, front-page tile and menu link** in `index.html`.
 

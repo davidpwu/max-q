@@ -51,7 +51,7 @@ const DEEP = {
     ['Take Laplace transforms from rest. Derivatives become multiplication by s, and calculus becomes algebra.', '(ms² + cs + k)X = (K<sub>p</sub> + K<sub>i</sub>/s)(R − X) − K<sub>d</sub>sX'],
     ['Collect X to get the closed-loop transfer function.', 'X/R = (K<sub>p</sub>s + K<sub>i</sub>) / [ms³ + (c + K<sub>d</sub>)s² + (k + K<sub>p</sub>)s + K<sub>i</sub>]'],
     ['For a stable loop, s = 0 gives the resting position. With integral action it lands exactly on target; without it, it falls short.', 'x(∞)/r = 1 if K<sub>i</sub> &gt; 0, otherwise K<sub>p</sub>/(k + K<sub>p</sub>)'],
-    ['The roots of the denominator are the poles. Each adds a term e<sup>st</sup>, which dies out only if its real part is negative.', 'stable ⇔ every Re(s) &lt; 0'],
+    ['The roots of the denominator are the poles. Each adds a term exp(st), which dies out only if its real part is negative.', 'stable ⇔ every Re(s) &lt; 0'],
     ['The Routh–Hurwitz test checks that without finding the roots. For this cubic, with positive coefficients, it leaves one condition.', '(c + K<sub>d</sub>)(k + K<sub>p</sub>) &gt; mK<sub>i</sub>'],
   ] },
   catch: { title: 'Derive the last-moment landing burn', steps: [
@@ -88,7 +88,7 @@ const DEEP = {
     ['The plates are wide and the bolt is thin, so C is small, often 0.1 to 0.3. The bolt barely feels the pull.', 'F<sub>b</sub> = F<sub>i</sub> + CP, &ensp;F<sub>m</sub> = CP + F<sub>i</sub> − P'],
     ['The joint opens when the squeeze on the plates reaches zero. Past that point the bolt carries everything.', 'P<sub>open</sub> = F<sub>i</sub>/(1 − C); &ensp;after that, F<sub>b</sub> = P'],
     ['Let the pull cycle between 0 and P. Fatigue depends mostly on the swing, and preload cuts the swing by the factor C.', 'σ<sub>a</sub> = CP/2A<sub>t</sub>, &ensp;σ<sub>m</sub> = F<sub>i</sub>/A<sub>t</sub> + σ<sub>a</sub>'],
-    ['Preload does raise the mean stress, which hurts a little. The Goodman line weighs both. As long as the joint stays shut, the smaller swing wins easily.', 'n = S<sub>e</sub>(S<sub>u</sub> − σ<sub>i</sub>)/[σ<sub>a</sub>(S<sub>u</sub> + S<sub>e</sub>)], &ensp;σ<sub>i</sub> = F<sub>i</sub>/A<sub>t</sub>'],
+    ['Preload does raise the mean stress, which hurts a little. The Goodman line weighs both. As long as the joint stays shut, the smaller swing wins easily.', 'n<sub>f</sub> = S<sub>e</sub>(S<sub>u</sub> − σ<sub>i</sub>)/[σ<sub>a</sub>(S<sub>u</sub> + S<sub>e</sub>)], &ensp;σ<sub>i</sub> = F<sub>i</sub>/A<sub>t</sub>'],
   ] },
   thinwall: { title: 'Derive why a closed box is so stiff', steps: [
     ['Take a thin closed tube of any shape under a torque T. Cut out a small piece of wall. With no other loads, the forces along its length only balance if τt is the same on both edges.', 'q = τt = constant around the wall'],
@@ -120,8 +120,8 @@ const DEEP = {
   columns: { title: 'Derive the buckling load and the twist formula', steps: [
     ['Bend a pinned column slightly sideways by y(x). The load P now acts off-center, which creates a bending moment.', 'M = −Py'],
     ['Beam theory ties the moment to curvature. The result has the form of a spring equation.', 'EIy″ = M &ensp;⇒&ensp; y″ + (P/EI)y = 0'],
-    ['With y = 0 at both ends, the solution is a sine wave, and only certain loads allow it. Below the first one, the column springs back straight.', 'y = A sin(πx/L) &ensp;⇒&ensp; P<sub>cr</sub> = π²EI/L²'],
-    ['Other supports change the length of that half-wave, to KL. Divide by area, using r² = I/A. Strength doesn’t appear anywhere.', 'σ<sub>cr</sub> = π²E/(KL/r)²'],
+    ['With y = 0 at both ends, the solution is a sine wave, and only certain loads allow it. Below the first one, the column springs back straight.', 'y = y₀ sin(πx/L) &ensp;⇒&ensp; P<sub>cr</sub> = π²EI/L²'],
+    ['Other supports change the length of that half-wave, to KL. Divide by area, using r<sub>g</sub>² = I/A. Strength doesn’t appear anywhere.', 'σ<sub>cr</sub> = π²E/(KL/r<sub>g</sub>)²'],
     ['Now torsion. Twist a round shaft by θ over a length L. Cross-sections turn like rigid discs, so shear strain grows with radius.', 'γ = rθ/L &ensp;⇒&ensp; τ = Grθ/L'],
     ['Add up the torque from every ring of area dA. The geometry collects into J.', 'T = ∫τr dA = (Gθ/L)∫r² dA = GJθ/L'],
     ['Eliminate θ to get the stress. For a solid shaft J = πd⁴/32, so twist falls as 1/d⁴ and stress as 1/d³.', 'τ = Tr/J, &ensp;θ = TL/GJ'],

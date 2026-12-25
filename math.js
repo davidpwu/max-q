@@ -480,8 +480,8 @@ const SKILLS = [
       hint: 'Torque changes the direction of the angular momentum: Ω = τ/(Iω).', steps: [`τ = mgx = ${sig(m * 9.81 * x)} N·m`, `Iω = ½mR²ω = ${sig(m * R * R / 2 * w)} kg·m²/s`, `Ω = <b>${sig(O)} rad/s</b>`] }; } },
   { id: 'col-slender', topic: 'columns', name: 'Slenderness ratio', g(p) {
     const D = p(40, 100, 5), t = p(2, 6, 1), L = p(1, 3, .5), [n, K] = [['pinned at both ends', 1], ['fixed at the base and free on top', 2], ['fixed at both ends', .5]][p(0, 2, 1)], d = D - 2 * t, r = Math.sqrt(D * D + d * d) / 4, l = K * L * 1e3 / r;
-    return { q: `A tube has an outer diameter of ${D} mm, a wall ${t} mm thick and a length of ${L} m. It is ${n}. What is its slenderness ratio KL/r?`, unit: '', ans: l,
-      hint: `The radius of gyration of a tube is r = √(D² + d²)/4. Here K = ${K}.`, steps: [`d = ${d} mm, so r = √(${D}² + ${d}²)/4 = ${sig(r)} mm`, `KL/r = ${K}·${L * 1e3}/${sig(r)} = <b>${sig(l)}</b>`] }; } },
+    return { q: `A tube has an outer diameter of ${D} mm, a wall ${t} mm thick and a length of ${L} m. It is ${n}. What is its slenderness ratio KL/r<sub>g</sub>?`, unit: '', ans: l,
+      hint: `The radius of gyration of a tube is r<sub>g</sub> = √(D² + d²)/4. Here K = ${K}.`, steps: [`d = ${d} mm, so r<sub>g</sub> = √(${D}² + ${d}²)/4 = ${sig(r)} mm`, `KL/r<sub>g</sub> = ${K}·${L * 1e3}/${sig(r)} = <b>${sig(l)}</b>`] }; } },
   { id: 'col-euler', topic: 'columns', name: 'Euler buckling load', g(p) {
     const [n, E] = [['steel', 200], ['aluminum', 69]][p(0, 1, 1)], d = p(16, 30, 2), L = p(1.5, 3, .25), I = Math.PI * d ** 4 / 64, P = Math.PI ** 2 * E * I / (L * 1e3) ** 2;
     return { q: `A solid round ${n} rod (E = ${E} GPa) is ${d} mm across, ${L} m long and pinned at both ends. At what compressive load does it buckle?`, unit: 'kN', ans: P,
@@ -581,11 +581,11 @@ const SKILLS = [
   { id: 'mp-life', topic: 'machine', name: 'Bearing life', g(p) {
     const C = p(10, 30, 2), P = p(1.5, 5, .5), n = p(600, 3600, 200), L = (C / P) ** 3 * 1e6 / 60 / n;
     return { q: `A ball bearing is rated at ${C} kN for a million turns. It carries ${sig(P)} kN at ${n.toLocaleString('en-US')} rpm. For how many hours will 90% of these bearings last?`, unit: 'h', ans: L,
-      hint: 'Life in millions of turns is (C/P)³ for ball bearings.', steps: [`(C/P)³ = ${sig((C / P) ** 3)} million turns`, `L = ${sig((C / P) ** 3)}×10⁶/(60·${n}) = <b>${sig(L)} h</b>`] }; } },
+      hint: 'Life in millions of turns is (C₁₀/F<sub>r</sub>)³ for ball bearings.', steps: [`(C₁₀/F<sub>r</sub>)³ = ${sig((C / P) ** 3)} million turns`, `L = ${sig((C / P) ** 3)}×10⁶/(60·${n}) = <b>${sig(L)} h</b>`] }; } },
   { id: 'adv-bolt', adv: 1, topic: 'machine', name: 'Bolt fatigue', g(p) {
     const [n, [d, A]] = Object.entries(BOLTS)[p(2, 5, 1)], f = p(50, 80, 5), kb = p(200, 500, 50), r = p(3, 6, .5), Fi = f / 100 * 600 * A / 1e3, C = 1 / (1 + r), P = Math.max(1, Math.round(p(.3, .8, .1) * Fi)), sa = C * P * 1e3 / 2 / A, si = Fi * 1e3 / A, nf = 129 * (830 - si) / (sa * 959);
     return { q: `A class 8.8 ${n} bolt (stress area ${A} mm², proof strength 600 MPa) is tightened to ${f}% of proof. Its stiffness is ${kb} N/µm, and the plates it clamps are ${sig(r)} times stiffer. The joint is pulled by a force that cycles between 0 and ${P} kN. Find the safety factor against fatigue with the Goodman line, using S<sub>e</sub> = 129 MPa and S<sub>u</sub> = 830 MPa. The preload stays constant.`, unit: '', ans: nf,
-      hint: 'The bolt sees only the share C = k_b/(k_b + k_m) of the pull. Half of that swing is the alternating stress. The mean stress is the preload stress plus the same amount.', steps: [`C = 1/(1 + ${sig(r)}) = ${sig(C)}`, `σ<sub>i</sub> = ${sig(si)} MPa. The joint would open at ${sig(Fi / (1 - C))} kN, so it stays shut`, `σ<sub>a</sub> = CP/2A = ${sig(sa)} MPa`, `n = S<sub>e</sub>(S<sub>u</sub> − σ<sub>i</sub>)/[σ<sub>a</sub>(S<sub>u</sub> + S<sub>e</sub>)] = <b>${sig(nf)}</b>`] }; } },
+      hint: 'The bolt sees only the share C = k<sub>b</sub>/(k<sub>b</sub> + k<sub>m</sub>) of the pull. Half of that swing is the alternating stress. The mean stress is the preload stress plus the same amount.', steps: [`C = 1/(1 + ${sig(r)}) = ${sig(C)}`, `σ<sub>i</sub> = ${sig(si)} MPa. The joint would open at ${sig(Fi / (1 - C))} kN, so it stays shut`, `σ<sub>a</sub> = CP/2A = ${sig(sa)} MPa`, `n<sub>f</sub> = S<sub>e</sub>(S<sub>u</sub> − σ<sub>i</sub>)/[σ<sub>a</sub>(S<sub>u</sub> + S<sub>e</sub>)] = <b>${sig(nf)}</b>`] }; } },
   { id: 'tw-hoop', topic: 'thinwall', name: 'Pressurized cabin', g(p) {
     const r = p(1, 3, .25), P = p(35, 60, 5), t = p(1, 2.5, .25), s = P * r / t;
     return { q: `An airliner cabin is a cylinder of radius ${r} m with a skin ${t} mm thick. The inside is ${P} kPa above the outside. What is the hoop stress in the skin?`, unit: 'MPa', ans: s,
@@ -608,8 +608,8 @@ const SKILLS = [
       hint: 'σ = kπ²E/[12(1 − ν²)]·(t/b)². This is the elastic value, even if it comes out above yield.', steps: [`kπ²E/[12(1 − ν²)] = ${sig(4 * Math.PI ** 2 * 73e3 / (12 * (1 - .33 ** 2)))} MPa`, `(t/b)² = ${sig((t / b) ** 2 * 1e6)}×10⁻⁶`, `σ = <b>${sig(s)} MPa</b>`] }; } },
   { id: 'sat-shadow', topic: 'satellite', name: 'Time in shadow', g(p) {
     const h = p(300, 2000, 50), a = 6378 + h, T = 2 * Math.PI * Math.sqrt(a ** 3 / 398600) / 60, f = Math.asin(6378 / a) / Math.PI;
-    return { q: `A satellite is in a circular orbit ${h.toLocaleString('en-US')} km up, with the sun in the plane of its orbit. How long does it spend in Earth’s shadow on each orbit? Use R = 6,378 km and μ = 398,600 km³/s². Treat the shadow as a cylinder.`, unit: 'min', ans: T * f,
-      hint: 'Shadow covers an angle of 2·asin(R/a) out of the full circle.', steps: [`a = ${a.toLocaleString('en-US')} km, so T = 2π√(a³/μ) = ${sig(T)} min`, `Fraction in shadow = asin(R/a)/π = ${sig(f)}`, `Time = <b>${sig(T * f)} min</b>`] }; } },
+    return { q: `A satellite is in a circular orbit ${h.toLocaleString('en-US')} km up, with the sun in the plane of its orbit. How long does it spend in Earth’s shadow on each orbit? Use R<sub>E</sub> = 6,378 km and μ = 398,600 km³/s². Treat the shadow as a cylinder.`, unit: 'min', ans: T * f,
+      hint: 'Shadow covers an angle of 2·asin(R<sub>E</sub>/a) out of the full circle.', steps: [`a = ${a.toLocaleString('en-US')} km, so T = 2π√(a³/μ) = ${sig(T)} min`, `Fraction in shadow = asin(R<sub>E</sub>/a)/π = ${sig(f)}`, `Time = <b>${sig(T * f)} min</b>`] }; } },
   { id: 'sat-panel', topic: 'satellite', name: 'Sizing solar panels', g(p) {
     const P = p(100, 1000, 50), te = p(30, 37, 1), ts = p(56, 66, 2), e = p(.2, .3, .02), n = .9, A = P * (ts + te / n) / ts / (1361 * e);
     return { q: `A satellite uses a steady ${P} W. Each orbit has ${ts} min of sun and ${te} min of shadow. Its panels always face the sun and turn ${sig(e * 100)}% of the light into power. 90% of the energy sent through the battery comes back. What panel area does it need? Sunlight is 1,361 W/m².`, unit: 'm²', ans: A,
