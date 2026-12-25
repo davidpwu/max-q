@@ -47,6 +47,12 @@ catch-vt 48.329 104.403
 catch-stop 25.761 420.367
 catch-lean 0.411 6.144
 adv-flip 195.675 804.219
+arm-reach 0.316 1.204
+arm-bend 50.022 138.213
+arm-hold 37.769 242.798
+arm-gear 33.333 282.843
+arm-sag 1.226 75.462
+adv-arm 3.463 290.263
 nz-mach 0.576 3.098
 nz-throat 158.485 1128.948
 nz-flow 0.010 4.399

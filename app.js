@@ -528,14 +528,14 @@ function glide(id, to) { // move the model smoothly to a new state
     S[id] = Object.fromEntries(Object.entries(to).map(([k, v]) => [k, typeof v === 'number' && typeof from[k] === 'number' ? Math.round((from[k] + (v - from[k]) * e) * 100) / 100 : v])); show(id); }, 33);
 }
 function guide(id) {
-  const g = G[id] ||= { i: -1 }, L = LESSONS[id], st = L[g.i], box = $('g-' + id), done = g.pick != null;
+  const move = (to, jump) => id === 'arm' ? Arm.pose(L[g.i][jump ? 'from' : 'to'], jump) : glide(id, to), g = G[id] ||= { i: -1 }, L = LESSONS[id], st = L[g.i], box = $('g-' + id), done = g.pick != null;
   if (!st) box.innerHTML = `<p class="q">${g.i < 0 ? 'New to this? Make four quick guesses and see what really happens.' : 'That’s the core of it. Now try the challenge under the model, or change anything you like.'}</p><div class="row"><button class="go" data-g="start">${g.i < 0 ? 'Start the lesson' : 'Do it again'}</button></div>`;
   else box.innerHTML = `<p class="q">${st.q}</p><div class="row">${st.opts.map((o, i) => `<button data-o="${i}" ${done ? 'disabled' : ''} class="${done ? (i === st.ok ? 'hit' : i === g.pick ? 'miss' : 'dim') : ''}">${o}</button>`).join('')}</div>`
     + `<div role="status">${done ? `<p style="margin-top:12px"><b>${g.pick === st.ok ? 'Good guess.' : 'Not quite.'}</b> ${st.why}</p>` : ''}</div><div class="row" ${done ? '' : 'style="margin-top:10px"'}>${done ? `<button class="go" data-g="next">${g.i + 1 < L.length ? 'Next question' : 'Finish'}</button>` : ''}<small>Question ${g.i + 1} of ${L.length}</small></div>`;
   box.onclick = e => {
     const d = e.target.dataset, set = k => ({ ...START[id], ...L[g.i][k] });
-    if (d.g) { stop(); g.i = d.g === 'start' ? 0 : g.i + 1; g.pick = null; guide(id); if (L[g.i]) glide(id, set('from')); save(); box.querySelector('button')?.focus({ preventScroll: true }); }
-    if (d.o) { stop(); g.pick = +d.o; guide(id); glide(id, set('to')); save(); box.querySelector('[data-g]').focus({ preventScroll: true }); }
+    if (d.g) { stop(); g.i = d.g === 'start' ? 0 : g.i + 1; g.pick = null; guide(id); if (L[g.i]) move(set('from'), 1); save(); box.querySelector('button')?.focus({ preventScroll: true }); }
+    if (d.o) { stop(); g.pick = +d.o; guide(id); move(set('to')); save(); box.querySelector('[data-g]').focus({ preventScroll: true }); }
   };
 }
 
@@ -588,20 +588,20 @@ async function connect() {
 }
 
 function route() {
-  const h = location.hash.slice(1), v = ['launch', 'catch', ...TOPICS, 'review'].includes(h) ? h : 'home';
-  for (const id of ['home', 'launch', 'catch', ...TOPICS, 'review']) $('v-' + id).hidden = id !== v;
+  const h = location.hash.slice(1), v = ['launch', 'catch', 'arm', ...TOPICS, 'review', 'about'].includes(h) ? h : 'home';
+  for (const id of ['home', 'launch', 'catch', 'arm', ...TOPICS, 'review', 'about']) $('v-' + id).hidden = id !== v;
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   { const n = document.querySelector('nav'), a = n.querySelector('[aria-current]'); n.scrollLeft = a ? a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2 : 0; }
-  stop(); v === 'launch' ? Launch.show() : Launch.hide(); v === 'catch' ? Catch.show() : Catch.hide(); if (TOPICS.includes(v)) draw(v); else skills(); scrollTo(0, 0);
+  stop(); v === 'launch' ? Launch.show() : Launch.hide(); v === 'catch' ? Catch.show() : Catch.hide(); v === 'arm' ? Arm.show() : Arm.hide(); if (TOPICS.includes(v)) draw(v); else skills(); scrollTo(0, 0);
 }
 function start(d) {
   let old = {}; try { old = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   prog = old.prog || {}; for (const id of TOPICS) S[id] = { ...START[id], ...old.S?.[id], ...d?.S?.[id] };
-  G = d?.G || old.G || {}; Launch.init(); Catch.init();
-  for (const id of ['launch', 'catch', ...TOPICS]) document.querySelector(`#v-${id} .task`).insertAdjacentHTML('afterend', `<details class="deep" id="d-${id}"><summary>${DEEP[id].title}</summary><ol>${DEEP[id].steps.map(([t, e]) => `<li><span>${t}</span><b>${e}</b></li>`).join('')}</ol></details>`);
-  TOPICS.forEach(id => { controls(id); show(id); guide(id); });
+  G = d?.G || old.G || {}; Launch.init(); Catch.init(); Arm.init();
+  for (const id of ['launch', 'catch', 'arm', ...TOPICS]) document.querySelector(`#v-${id} .task`).insertAdjacentHTML('afterend', `<details class="deep" id="d-${id}"><summary>${DEEP[id].title}</summary><ol>${DEEP[id].steps.map(([t, e]) => `<li><span>${t}</span><b>${e}</b></li>`).join('')}</ol></details>`);
+  TOPICS.forEach(id => { controls(id); show(id); guide(id); }); guide('arm');
   for (const id in PLAY) $('play-' + id).onclick = () => play(id);
-  for (const v of ['launch', 'catch', ...TOPICS, 'review']) { if (d?.Q?.[v] && SKILLS.some(s => s.id === d.Q[v].id)) { Q[v] = d.Q[v]; quiz(v); } else ask(v); }
+  for (const v of ['launch', 'catch', 'arm', ...TOPICS, 'review']) { if (d?.Q?.[v] && SKILLS.some(s => s.id === d.Q[v].id)) { Q[v] = d.Q[v]; quiz(v); } else ask(v); }
   skills(); $('skills').onclick = e => { const s = e.target.dataset.s; if (s) { ask('review', s); document.querySelector('[data-q=review]').scrollIntoView({ block: 'nearest' }); $('a-review').focus({ preventScroll: true }); } };
   const svg = $('f-beams'); let drag = false; const move = e => { clearInterval(tween); const b = svg.getBoundingClientRect(), x = (e.clientX - b.left - 46) / (b.width - 92); S.beams.a = Math.round(Math.min(1, Math.max(0, x)) * S.beams.L * 20) / 20; show('beams'); };
   svg.onpointerdown = e => { if (e.offsetY < 160) { drag = true; svg.setPointerCapture(e.pointerId); move(e); } }; svg.onpointermove = e => drag && move(e); svg.onpointerup = svg.onpointercancel = () => { drag = false; save(); };

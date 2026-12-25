@@ -1,5 +1,6 @@
 independent checks passed 2059
 adv-flip 195.68 804.22
+adv-arm 3.46 290.26
 adv-shock 84.39 995.20
 adv-bolt 0.98 11.58
 adv-propped 1.50 102.00

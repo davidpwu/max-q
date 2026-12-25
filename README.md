@@ -3,7 +3,7 @@
 A mechanical and aerospace engineering playground that runs in the browser. It teaches degree-level engineering to curious people with no background: guess first, play with a live model, then follow the derivation and solve problems.
 
 - **Live page:** https://claude.ai/artifact/QXeSW6zhSAkeAGL8KRwAQi (public, hosted as a Claude artifact)
-- **What's in it:** 14 topics, plus two 3D flights: a rocket launch and a tower catch
+- **What's in it:** 14 topics, plus three 3D pages: a rocket launch, a tower catch and a robot arm
 - **Built with:** plain HTML, CSS and JavaScript. No framework, no build step, no packages to install
 
 The name comes from "max q", the moment in a launch when the air pushes hardest on the rocket.
@@ -30,7 +30,7 @@ The owner chose the audience, the depth, the finished topic list and the colors.
 
 - **Accessible and still advanced.** Front-page questions and lessons use everyday words. The derivations and advanced problems stay at university level. Don't water down one end to serve the other.
 - **Surprise over coverage.** Each topic opens with a question that makes someone think "wait, really?"
-- **The topic list is finished.** Improve what's there before adding more. General physics, chemistry and biology were considered and left out.
+- **The topic list is finished.** The robot arm was the one late addition. Improve what's there before adding more. General physics, chemistry and biology were considered and left out.
 - **Not green.** The owner doesn't want it to look like Due Back, a separate project of theirs. The look is blue graph paper, or a navy blueprint in dark mode.
 - **Red means something.** It marks loads, forces, limits and the point being controlled. Don't use it as decoration. The exception is temperature shading.
 - **Be honest about limits.** Every page has a "Where it stops working" section. If you simplify something, say so there.
@@ -51,6 +51,9 @@ The owner chose the audience, the depth, the finished topic list and the colors.
 | `catchsim.js` | Tower catch physics, autopilot and steering help, with no graphics |
 | `catchscene.js` | The 3D ship, tower and arms. Extends `LaunchScene` from `scene.js` |
 | `catch.js` | Catch page: controls, messages, sound and debrief |
+| `armsim.js` | Robot arm physics: joint angles, motor torques, the controller and the paths it follows. No graphics |
+| `armscene.js` | The 3D arm and workshop. Separate from `scene.js` |
+| `arm.js` | Robot arm page: dragging, jobs, tuning and messages |
 | `serve.js` | Local preview server. Not published |
 | `tests/` | The tests. Not published |
 
@@ -66,7 +69,7 @@ Each topic has a short id, and everything is found by that id.
 | Columns | `columns` | | Cycles | `cycles` |
 | Thin walls | `thinwall` | | Fluids | `fluids` |
 | Materials | `materials` | | Heat | `heat` |
-| Wings | `wings` | | Machine parts | `machine` |
+| Wings | `wings` | | Machines | `machine` |
 | Nozzles | `nozzle` | | Rotation | `rotation` |
 | Orbits | `orbits` | | Control | `control` |
 
@@ -80,20 +83,23 @@ The pieces of a topic:
 6. **Problems** in `math.js` under `SKILLS`: at least three basic problems and one advanced (`adv: 1`). Each generates new numbers and returns the question, answer, hint and worked steps.
 7. **Page section, front-page tile and menu link** in `index.html`.
 
+**Watch out for id clashes.** `app.js` builds ids for every slider as `r-<key>` and `n-<key>`, so never use those prefixes in `index.html`. The test checks for this.
+
 Drop-down menus are the one untidy part: each needs its own line in both `show()` and `controls()` in `app.js`. Copy an existing one.
 
 `nozzle` and `machine` are the newest topics and good ones to copy. `tests/structure.js` tells you if you forget a piece.
 
-## The 3D flights
+## The 3D pages
 
 - **The physics and the graphics are separate.** The simulators run without a screen, which is how the tests fly them. Nothing in a scene file changes the flight.
 - **Slow devices:** `tune()` in `scene.js` watches the frame time and steps down through `LEVELS`, lowering resolution and smoke. Phones start one level down.
-- **Testing in the browser console:** `Launch._` and `Catch._` expose the state (`s`), the scene (`sc`) and `run(seconds)`, which moves the flight forward. For example, `for (let i = 0; i < 90; i++) Catch._.run(1/30)` skips ahead three seconds.
+- **Testing in the browser console:** `Launch._`, `Catch._` and `Arm._` expose the state (`s`), the scene (`sc`) and `run(seconds)`, which moves the flight forward. For example, `for (let i = 0; i < 90; i++) Catch._.run(1/30)` skips ahead three seconds.
 - **The catch steering is tuned.** The numbers in `CV.K` (autopilot) and `CV.M` (hand steering) came from an automated search. If you change the ship's mass, thrust or size, expect to retune them. `tests/flights.js` checks all 315 combinations of fuel, wind and starting drift.
+- **The robot arm** steps its physics at exactly 1 ms, because the controller's 20 ms delay is counted in steps. Its lesson uses the shared guided-lesson code, through `Arm.pose()`. If you change its masses, delay or gains, `tests/robot-arm.js` checks that the lesson's numbers are still true and the challenge can still be won.
 
 ## Saved progress
 
-Progress is saved in the browser first, under these `localStorage` keys: `eng-refresher-v1` (topics and problems), `maxq-launch` and `maxq-catch`. **Don't rename them, or change the `id` of an existing problem.** That would erase people's progress.
+Progress is saved in the browser first, under these `localStorage` keys: `eng-refresher-v1` (topics and problems), `maxq-launch`, `maxq-catch` and `maxq-arm`. **Don't rename them, or change the `id` of an existing problem.** That would erase people's progress.
 
 On claude.ai, `connect()` in `app.js` also saves problem results to the artifact's database, under `data/users/<user id>/<problem id>`, for people who are signed in. Everywhere else that step is skipped, and everything else still works.
 
@@ -106,13 +112,14 @@ On claude.ai, `connect()` in `app.js` also saves problem results to the artifact
 | `structure` | Every topic has all its pieces, no id is used twice, and nothing the host blocks is used |
 | `flights` | Both simulators, including the autopilots, hand flying and the ways to fail |
 | `basics`, `cycles-control`, `materials`, `advanced`, `lessons` | Known values, plus a comparison with saved output in `tests/snapshots` |
+| `robot-arm` | The arm's motion against a separate derivation, its lesson, its challenge and its problems |
 | The rest | Practice problems recalculated from their wording by a separate method, with random numbers each time |
 
 If you change a model on purpose, the snapshot tests will fail and show what moved. Check that the change is right, then run `node tests/run.js --update`.
 
 **When you add a problem, add a separate check for it.** Solve it a different way from the code that made it. This has caught real mistakes, including a rocket with negative thrust and a heat exchanger that couldn't exist.
 
-The tests don't cover how the page looks. After a visual change, check it at about 390, 720 and 1200 pixels wide, in light and dark mode, and fly both flights.
+The tests don't cover how the page looks. After a visual change, check it at about 390, 720 and 1200 pixels wide, in light and dark mode, and try all three 3D pages.
 
 ## Publishing
 
@@ -121,17 +128,18 @@ The live page is a Claude artifact, and only its owner's Claude account can upda
 With Claude: open this folder in Claude Code, signed in to the owner's account, and ask it to update the artifact at the link above. Details it will need:
 
 - Artifact id (slug): `be899347-40b3-4993-8594-77b1b79cc713`
-- Publish `index.html` and the ten `.js` files in the table above. Leave out `serve.js`, `tests/`, `README.md` and `CLAUDE.md`.
+- Publish `index.html` and the 13 `.js` files in the table above. Leave out `serve.js`, `tests/`, `README.md` and `CLAUDE.md`.
 - Get the current version first, and base the update on it. If the live version isn't the one you last published, look at what changed before replacing it.
 
 **Limits on that host:** scripts can come only from the page itself, cdnjs, jsdelivr or unpkg. Images from other sites are blocked, and so are `alert`, `confirm` and `prompt`. The `claude:search` description in `index.html` must be true and under 600 characters.
 
-**Somewhere else:** it's a static site, so the same 11 files work on any static web host. Progress will then be saved only in each person's browser.
+**Somewhere else:** it's a static site, so the same 14 files work on any static web host. Progress will then be saved only in each person's browser.
 
 ## What's known to be unfinished
 
 **Not tested**
 - On a real phone. Only phone-sized windows on a Mac have been tried.
+- Dragging the robot arm's red ball with a finger. The code for it is there, but only a mouse has been tried.
 - How the engine sound comes across.
 - Saving progress to a Claude account, from start to finish.
 
@@ -148,6 +156,8 @@ Accounts, badges and streaks were left out on purpose. They're a lot of work and
 ## Ideas that were discussed but not built
 
 - Watch a few people use it without helping them, and fix where they get stuck. **Do this first.**
+- An AI helper that explains a derivation step another way. The host allows it, but it uses each visitor's own Claude account, so the page must work fully without it
+- A way for visitors to report mistakes. The About page only asks them to tell whoever shared the link
 - A switch to feet, pounds and mph
 - Short stories of real failures, such as the Tacoma Narrows Bridge or the de Havilland Comet
 - Shareable "beat my design" links

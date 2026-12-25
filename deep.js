@@ -63,6 +63,15 @@ const DEEP = {
     ['Look at the limits. Hovering means a → 0, so Δv → ∞. Braking hard means Δv → v. Later and harder always saves fuel.', 'Δv/v = 1/(1 − mg/T)'],
     ['The flip comes out of the same height. A torque Tℓ sin δ turns the ship by speeding it up for half the angle and slowing it for the other half. Every second of that costs another v meters of fall.', 'α = Tℓ sin δ/I, &ensp;t<sub>flip</sub> = 2√(φ/α) &ensp;(φ = 90° = π/2)'],
   ] },
+  arm: { title: 'Derive why a straight arm gets stuck', steps: [
+    ['Work in the arm’s own vertical plane. θ₁ is the shoulder’s angle above horizontal, and θ₂ is the lower arm’s angle relative to the upper arm. Add the two links to find the gripper, using θ₁₂ = θ₁ + θ₂.', 'x = L₁cos θ₁ + L₂cos θ₁₂, &ensp;y = L₁sin θ₁ + L₂sin θ₁₂'],
+    ['Square and add to go the other way, from a point to an elbow angle. Cosine is the same for ±θ₂, so there are two answers: elbow up and elbow down.', 'cos θ₂ = (x² + y² − L₁² − L₂²)/2L₁L₂'],
+    ['Differentiate the positions with respect to time. The result is linear in the joint speeds, and its coefficients form a matrix called the Jacobian, J.', 'ẋ = −(L₁sin θ₁ + L₂sin θ₁₂)θ̇₁ − L₂sin θ₁₂ θ̇₂<br>ẏ = (L₁cos θ₁ + L₂cos θ₁₂)θ̇₁ + L₂cos θ₁₂ θ̇₂'],
+    ['Take its determinant. Almost everything cancels.', 'det J = L₁L₂ sin θ₂'],
+    ['To follow a path, the controller must find joint speeds from the gripper’s velocity. That means dividing by the determinant.', 'θ̇ = J⁻¹v &ensp;∝&ensp; 1/(L₁L₂ sin θ₂)'],
+    ['As the arm straightens, θ₂ → 0 and the joint speeds needed to pull the gripper inward grow without limit. This is a singularity.', 'θ₂ → 0 &ensp;⇒&ensp; θ̇ → ∞'],
+    ['There’s an upside. The power going in at the joints equals the power coming out at the gripper, so the same matrix links forces to torques. For a push along a straight arm, both torques are zero: the bones carry the load, not the motors.', 'τ·θ̇ = F·v &ensp;⇒&ensp; τ = J<sup>T</sup>F'],
+  ] },
   nozzle: { title: 'Derive why supersonic flow needs a wider path', steps: [
     ['The same mass passes every point each second. Take logs of ρVA = constant and differentiate.', 'dρ/ρ + dV/V + dA/A = 0'],
     ['Newton’s second law for a slice of gas with no friction. Pressure must fall for the gas to speed up.', 'dp = −ρV dV'],
