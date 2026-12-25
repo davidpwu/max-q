@@ -1,0 +1,79 @@
+mild fail@2mm 290 yield  7850 tough 83.41 jump 7.5 crit 4.62
+hss fail@2mm 980 fracture SURVIVES 7850 tough 172.13 jump 5.0 crit 12.00
+al2024 fail@2mm 345 yield  2780 tough 79.07 jump 2.6 crit 3.07
+al7075 fail@2mm 270 fracture  2810 tough 58.20 jump 1.6 crit 0.91
+ti64 fail@2mm 620 fracture SURVIVES 4430 tough 124.20 jump 3.2 crit 4.80
+cfrp fail@2mm 338 fracture  1600 tough 2.75 jump 0.1 crit 1.43
+alumina fail@2mm 45 fracture  3970 tough 0.12 jump 0.1 crit 0.03
+tieE alumina 9.57e-2, cfrp 3.44e-2, mild 2.64e-2, hss 2.64e-2, al2024 2.59e-2, ti64 2.57e-2, spruce 2.56e-2, al7075 2.55e-2, pmma 2.44e-3
+beamE spruce 7.71e-3, alumina 4.91e-3, cfrp 4.64e-3, al2024 3.05e-3, al7075 3.01e-3, ti64 2.41e-3, mild 1.83e-3, hss 1.83e-3, pmma 1.43e-3
+panelE spruce 5.17e-3, cfrp 2.38e-3, alumina 1.82e-3, al2024 1.50e-3, al7075 1.48e-3, pmma 1.20e-3, ti64 1.09e-3, mild 7.54e-4, hss 7.54e-4
+tieS cfrp 3.44e-1, ti64 1.99e-1, hss 1.81e-1, al7075 1.79e-1, spruce 1.77e-1, al2024 1.24e-1, alumina 7.56e-2, pmma 5.29e-2, mild 3.69e-2
+beamS cfrp 4.20e-2, spruce 4.17e-2, al7075 2.25e-2, ti64 2.07e-2, al2024 1.77e-2, hss 1.61e-2, pmma 1.33e-2, alumina 1.13e-2, mild 5.58e-3
+mat-elastic 0.068 11.495
+mat-permanent 0.736 5.514
+mat-fracture 0.914 91.352
+mat-fatigue 1.091 6.970
+mat-select 3.002 30.418
+launch-liftoff 1.952 6.877
+launch-q 2.011 182.035
+launch-stages 6.682 12.182
+fluid-bernoulli 7.485 67.365
+fluid-laminar 2.000 768.000
+fluid-loss 0.328 95.721
+fluid-pump 0.612 41.654
+fluid-bl 1.936 11.456
+heat-wall 17.218 921.053
+heat-sink 22.889 113.750
+heat-fin 14.142 99.322
+heat-lumped 0.731 27.012
+heat-rad 0.293 7.173
+rot-roll 2.215 8.371
+rot-spinup 0.105 304.944
+rot-pendulum 0.964 2.741
+rot-wheel 0.500 600.000
+rot-gyro 0.039 9.992
+col-slender 14.428 491.539
+col-euler 0.243 34.882
+shaft-stress 1.490 319.492
+shaft-twist 0.185 33.254
+shaft-power 10.339 68.699
+catch-vt 48.329 104.403
+catch-stop 25.761 420.367
+catch-lean 0.411 6.144
+adv-flip 195.675 804.219
+nz-mach 0.576 3.098
+nz-throat 158.485 1128.948
+nz-flow 0.010 4.399
+nz-area 1.176 116.344
+nz-thrust 94.212 1800.060
+adv-shock 84.393 995.197
+mp-wrench 10.854 712.950
+mp-share 20.600 64.500
+mp-gear 7.333 480.000
+mp-tooth 4.283 510.204
+mp-life 37.037 222222.222
+adv-bolt 0.982 11.578
+tw-hoop 14.000 180.000
+tw-bredt 2.469 166.667
+tw-twist 0.077 13.263
+tw-open 1.667 160.714
+tw-panel 6.738 263.193
+sat-shadow 34.819 36.589
+sat-panel 0.369 6.371
+sat-battery 125.000 3083.333
+sat-temp 160.692 482.075
+sat-gain 13.373 53.373
+adv-propped 1.500 102.000
+adv-glide 14.603 80.321
+adv-mission 471.592 13543.681
+adv-brayton 25.023 47.247
+adv-gains 125.000 9000.000
+adv-paris 39737.886 2144928.947
+adv-cells 3.635 174.684
+adv-link 0.121 27062.934
+adv-rod 5.308 62.761
+adv-shaft 10.225 53.147
+adv-pump 1.735 13.050
+adv-hx 0.742 35.766
+adv-maxq 1.532 2.293

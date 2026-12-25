@@ -1,0 +1,25 @@
+beams 1 | M=10 y=9.259 xM=2 -> M=7.5 y=6.47 xM=1 | It falls
+beams 2 | M=10 y=9.259 xM=2 -> M=10 y=1.157 xM=2 | An eighth as much
+beams 3 | M=10 y=9.259 xM=2 -> M=10 y=53.333 xM=2 | About 5.8 times
+beams 4 | M=10 y=9.259 xM=2 -> M=-40 y=148.148 xM=0 | 16 times
+wings 1 | L=6.427 LD=11.942 st=17.563 -> L=25.708 LD=11.942 st=17.563 | It goes up 4 times
+wings 2 | L=8.64 LD=12.447 st=17.563 -> L=10.8 LD=5.631 st=17.563 | It climbs, then drops
+wings 3 | L=10.042 LD=11.942 st=17.563 -> L=6.65 LD=11.942 st=17.563 | It falls about a third
+wings 4 | L=15.103 LD=10.661 st=20.045 -> L=19.418 LD=18.491 st=15.081 | It improves a lot
+orbits 1 | v1=7.726 v2=3.075 vt1=10.151 vt2=1.608 dv=3.893 prop=0.711 -> v1=7.726 v2=3.075 vt1=10.151 vt2=1.608 dv=3.893 prop=0.711 | The low one
+orbits 2 | v1=7.726 v2=3.075 vt1=10.151 vt2=1.608 dv=3.893 prop=0.711 -> v1=7.726 v2=3.075 vt1=10.151 vt2=1.608 dv=3.893 prop=0.711 | It slows down
+orbits 3 | v1=7.726 v2=3.075 vt1=10.151 vt2=1.608 dv=3.893 prop=0.711 -> v1=7.726 v2=3.075 vt1=10.151 vt2=1.608 dv=4.256 prop=0.742 | About 9% more
+orbits 4 | v1=7.726 v2=3.075 vt1=10.151 vt2=1.608 dv=3.893 prop=0.711 -> v1=7.726 v2=3.075 vt1=10.151 vt2=1.608 dv=3.893 prop=0.586 | About 59%
+cycles 1 | eff=0.334 w=276.627 bwr=0.501 -> eff=0.381 w=263.506 bwr=0.611 | It goes up
+cycles 2 | eff=0.334 w=276.627 bwr=0.501 -> eff=0.188 w=146.503 bwr=0.69 | It drops by about half
+cycles 3 | eff=0.334 w=276.627 bwr=0.501 -> eff=0.354 w=435.096 bwr=0.39 | It rises about 60%
+cycles 4 | eff=0.565 w=612.458 bwr=0.313 -> eff=0.63 w=628.26 bwr=0.368 | About 6 points
+control 1 | over=0.208 err=0.5 settle=1.867 stable=true -> over=0.508 err=0.111 settle=1.8 stable=true | Closer, but short of it
+control 2 | over=0.8 err=0.2 settle=7.64 stable=true -> over=0.02 err=0.2 settle=0.738 stable=true | Less bouncing
+control 3 | over=0.02 err=0.2 settle=0.738 stable=true -> over=0.096 err=0 settle=1.555 stable=true | It closes
+control 4 | over=0.283 err=0 settle=9.492 stable=true -> over=6.52 err=0 settle=Infinity stable=false | It swings wider and wider
+materials 1 | fail=313.455 snap=false E=72 -> fail=313.455 snap=false E=72 | Springs back a little
+materials 2 | fail=503 snap=false E=71.7 -> fail=270.336 snap=true E=71.7 | It snaps
+materials 3 | fail=290 snap=false E=207 -> fail=619.785 snap=false E=207 | No stiffer
+materials 4 | fail=619.785 snap=false E=207 -> fail=313.455 snap=false E=72 | Spruce wood
+28.5deg turn in LEO 3.803442644556449

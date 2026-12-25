@@ -1,0 +1,3 @@
+// Local preview:  node serve.js   then open http://localhost:8765
+const http = require('http'), fs = require('fs'), path = require('path'), port = +process.argv[2] || 8765, types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+http.createServer((q, r) => { let u; try { u = decodeURIComponent(q.url.split('?')[0]); } catch { u = ''; } const f = path.join(__dirname, u === '/' ? 'index.html' : path.normalize('/' + u)); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': types[path.extname(f)] || 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); r.end(e ? 'Not found' : d); }); }).listen(port, '127.0.0.1', () => console.log('http://localhost:' + port));

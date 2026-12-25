@@ -1,0 +1,84 @@
+ok   ideal brayton eff 0.44795524316309376 0.4479552431630939
+ok   otto eff 0.5647247183519379 0.5647247183519379
+area pv, Tds, wnet 361.5366572914391 361.5366449240376 209.64035576529983
+area pv, Tds, wnet 531.3797372274936 531.3797001583839 531.3796970172737
+ok   best ratio 14.799999999999963 14.81705410335062
+ok   overshoot 0.39596974124041284 0.3959746311333774
+max sim error 8.852818478288782e-10
+ok   pole/routh mismatches+1 1 1
+tuning solutions 187 [ 50, 35, 11 ]
+cycle-carnot 23.333 422.222
+cycle-otto 54.084 64.155
+cycle-compressor 424.992 962.836
+cycle-brayton 213.587 574.480
+control-frequency 0.356 11.254
+control-damping 0.023 4.101
+control-overshoot 4.599 72.925
+control-error 2.439 83.333
+mat-elastic 0.068 11.495
+mat-permanent 0.736 5.514
+mat-fracture 0.914 91.352
+mat-fatigue 1.091 6.970
+mat-select 3.002 30.418
+launch-liftoff 1.952 6.877
+launch-q 2.011 182.035
+launch-stages 6.682 12.182
+fluid-bernoulli 7.485 67.365
+fluid-laminar 2.000 768.000
+fluid-loss 0.328 95.721
+fluid-pump 0.612 41.654
+fluid-bl 1.936 11.456
+heat-wall 17.218 921.053
+heat-sink 22.889 113.750
+heat-fin 14.142 99.322
+heat-lumped 0.731 27.012
+heat-rad 0.293 7.173
+rot-roll 2.215 8.371
+rot-spinup 0.105 304.944
+rot-pendulum 0.964 2.741
+rot-wheel 0.500 600.000
+rot-gyro 0.039 9.992
+col-slender 14.428 491.539
+col-euler 0.243 34.882
+shaft-stress 1.490 319.492
+shaft-twist 0.185 33.254
+shaft-power 10.339 68.699
+catch-vt 48.329 104.403
+catch-stop 25.761 420.367
+catch-lean 0.411 6.144
+adv-flip 195.675 804.219
+nz-mach 0.576 3.098
+nz-throat 158.485 1128.948
+nz-flow 0.010 4.399
+nz-area 1.176 116.344
+nz-thrust 94.212 1800.060
+adv-shock 84.393 995.197
+mp-wrench 10.854 712.950
+mp-share 20.600 64.500
+mp-gear 7.333 480.000
+mp-tooth 4.283 510.204
+mp-life 37.037 222222.222
+adv-bolt 0.982 11.578
+tw-hoop 14.000 180.000
+tw-bredt 2.469 166.667
+tw-twist 0.077 13.263
+tw-open 1.667 160.714
+tw-panel 6.738 263.193
+sat-shadow 34.819 36.589
+sat-panel 0.369 6.371
+sat-battery 125.000 3083.333
+sat-temp 160.692 482.075
+sat-gain 13.373 53.373
+adv-propped 1.500 102.000
+adv-glide 14.603 80.321
+adv-mission 471.592 13543.681
+adv-brayton 25.023 47.247
+adv-gains 125.000 9000.000
+adv-paris 39737.886 2144928.947
+adv-cells 3.635 174.684
+adv-link 0.121 27062.934
+adv-rod 5.308 62.761
+adv-shaft 10.225 53.147
+adv-pump 1.735 13.050
+adv-hx 0.742 35.766
+adv-maxq 1.532 2.293

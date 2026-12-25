@@ -1,0 +1,17 @@
+independent checks passed 2059
+adv-flip 195.68 804.22
+adv-shock 84.39 995.20
+adv-bolt 0.98 11.58
+adv-propped 1.50 102.00
+adv-glide 14.60 80.32
+adv-mission 471.59 13543.68
+adv-brayton 25.02 47.25
+adv-gains 125.00 9000.00
+adv-paris 39737.89 2144928.95
+adv-cells 3.63 174.68
+adv-link 0.12 27062.93
+adv-rod 5.31 62.76
+adv-shaft 10.22 53.15
+adv-pump 1.73 13.05
+adv-hx 0.74 35.77
+adv-maxq 1.53 2.29

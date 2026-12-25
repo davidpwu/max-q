@@ -1,0 +1,159 @@
+# Max Q
+
+A mechanical and aerospace engineering playground that runs in the browser. It teaches degree-level engineering to curious people with no background: guess first, play with a live model, then follow the derivation and solve problems.
+
+- **Live page:** https://claude.ai/artifact/QXeSW6zhSAkeAGL8KRwAQi (public, hosted as a Claude artifact)
+- **What's in it:** 14 topics, plus two 3D flights: a rocket launch and a tower catch
+- **Built with:** plain HTML, CSS and JavaScript. No framework, no build step, no packages to install
+
+The name comes from "max q", the moment in a launch when the air pushes hardest on the rocket.
+
+## Start here
+
+You need [Node.js](https://nodejs.org) 18 or later, and only for the preview server and the tests.
+
+```bash
+node serve.js
+```
+
+Open http://localhost:8765. In a second terminal, run the tests (about 20 seconds):
+
+```bash
+node tests/run.js
+```
+
+The page needs an internet connection for two things: Three.js r128 from cdnjs, which loads only when someone opens a 3D page, and the B612 font from Google Fonts.
+
+## Who it's for, and the rules that follow
+
+The owner chose the audience, the depth, the finished topic list and the colors. The rest are working rules that grew out of those. Check with the owner before changing any of them.
+
+- **Accessible and still advanced.** Front-page questions and lessons use everyday words. The derivations and advanced problems stay at university level. Don't water down one end to serve the other.
+- **Surprise over coverage.** Each topic opens with a question that makes someone think "wait, really?"
+- **The topic list is finished.** Improve what's there before adding more. General physics, chemistry and biology were considered and left out.
+- **Not green.** The owner doesn't want it to look like Due Back, a separate project of theirs. The look is blue graph paper, or a navy blueprint in dark mode.
+- **Red means something.** It marks loads, forces, limits and the point being controlled. Don't use it as decoration. The exception is temperature shading.
+- **Be honest about limits.** Every page has a "Where it stops working" section. If you simplify something, say so there.
+- **No personal details and no real company branding** on the page. The ships are original designs with typical numbers.
+
+## What each file does
+
+| File | What it holds |
+|---|---|
+| `index.html` | All the page text, the styles, the menu, the front page, and one `<section id="v-...">` per page |
+| `math.js` | Every formula and model, the material data, all practice problems (`SKILLS`) and the review schedule. It never touches the page, so it can be tested in Node |
+| `app.js` | Settings and sliders for each topic, the drawings (`DRAW`), lessons, quizzes, saved progress and page switching |
+| `lessons.js` | The four guess-first questions for each topic |
+| `deep.js` | The seven-step derivations |
+| `launchsim.js` | Rocket launch physics, with no graphics |
+| `launch.js` | Launch page: controls, messages, sound and debrief |
+| `scene.js` | The 3D world for the launch. Its sky, sea, smoke and flames are shared with the catch |
+| `catchsim.js` | Tower catch physics, autopilot and steering help, with no graphics |
+| `catchscene.js` | The 3D ship, tower and arms. Extends `LaunchScene` from `scene.js` |
+| `catch.js` | Catch page: controls, messages, sound and debrief |
+| `serve.js` | Local preview server. Not published |
+| `tests/` | The tests. Not published |
+
+The scripts are ordinary `<script>` tags that share global names, so their order at the bottom of `index.html` matters.
+
+## How a topic works
+
+Each topic has a short id, and everything is found by that id.
+
+| Menu name | id | | Menu name | id |
+|---|---|---|---|---|
+| Beams | `beams` | | Spacecraft | `satellite` |
+| Columns | `columns` | | Cycles | `cycles` |
+| Thin walls | `thinwall` | | Fluids | `fluids` |
+| Materials | `materials` | | Heat | `heat` |
+| Wings | `wings` | | Machine parts | `machine` |
+| Nozzles | `nozzle` | | Rotation | `rotation` |
+| Orbits | `orbits` | | Control | `control` |
+
+The pieces of a topic:
+
+1. **Model** in `math.js`: a function that takes the slider values and returns results.
+2. **`START`, `CONTROLS`, `PRESETS`** in `app.js`: starting values, sliders and example buttons. Slider keys must be unique across *all* topics, because they become element ids. `PLAY` is optional and adds an animation button, which needs a slider that runs from 0 to 100.
+3. **`DRAW.<id>(svg, W)`** in `app.js`: draws the picture as SVG, fills the readouts with `outs()` and checks the challenge with `task()`. `W` is the available width, and panels stack below 560.
+4. **Lesson** in `lessons.js`: four questions. `from` and `to` are changes to `START`. The model glides from one to the other when someone answers.
+5. **Derivation** in `deep.js`: seven steps, each with a plain-language reason and the math.
+6. **Problems** in `math.js` under `SKILLS`: at least three basic problems and one advanced (`adv: 1`). Each generates new numbers and returns the question, answer, hint and worked steps.
+7. **Page section, front-page tile and menu link** in `index.html`.
+
+Drop-down menus are the one untidy part: each needs its own line in both `show()` and `controls()` in `app.js`. Copy an existing one.
+
+`nozzle` and `machine` are the newest topics and good ones to copy. `tests/structure.js` tells you if you forget a piece.
+
+## The 3D flights
+
+- **The physics and the graphics are separate.** The simulators run without a screen, which is how the tests fly them. Nothing in a scene file changes the flight.
+- **Slow devices:** `tune()` in `scene.js` watches the frame time and steps down through `LEVELS`, lowering resolution and smoke. Phones start one level down.
+- **Testing in the browser console:** `Launch._` and `Catch._` expose the state (`s`), the scene (`sc`) and `run(seconds)`, which moves the flight forward. For example, `for (let i = 0; i < 90; i++) Catch._.run(1/30)` skips ahead three seconds.
+- **The catch steering is tuned.** The numbers in `CV.K` (autopilot) and `CV.M` (hand steering) came from an automated search. If you change the ship's mass, thrust or size, expect to retune them. `tests/flights.js` checks all 315 combinations of fuel, wind and starting drift.
+
+## Saved progress
+
+Progress is saved in the browser first, under these `localStorage` keys: `eng-refresher-v1` (topics and problems), `maxq-launch` and `maxq-catch`. **Don't rename them, or change the `id` of an existing problem.** That would erase people's progress.
+
+On claude.ai, `connect()` in `app.js` also saves problem results to the artifact's database, under `data/users/<user id>/<problem id>`, for people who are signed in. Everywhere else that step is skipped, and everything else still works.
+
+## Testing
+
+`node tests/run.js` runs everything at once. You can also run one file, such as `node tests/flights.js`.
+
+| Test | What it checks |
+|---|---|
+| `structure` | Every topic has all its pieces, no id is used twice, and nothing the host blocks is used |
+| `flights` | Both simulators, including the autopilots, hand flying and the ways to fail |
+| `basics`, `cycles-control`, `materials`, `advanced`, `lessons` | Known values, plus a comparison with saved output in `tests/snapshots` |
+| The rest | Practice problems recalculated from their wording by a separate method, with random numbers each time |
+
+If you change a model on purpose, the snapshot tests will fail and show what moved. Check that the change is right, then run `node tests/run.js --update`.
+
+**When you add a problem, add a separate check for it.** Solve it a different way from the code that made it. This has caught real mistakes, including a rocket with negative thrust and a heat exchanger that couldn't exist.
+
+The tests don't cover how the page looks. After a visual change, check it at about 390, 720 and 1200 pixels wide, in light and dark mode, and fly both flights.
+
+## Publishing
+
+The live page is a Claude artifact, and only its owner's Claude account can update it or change who can see it. **It's public, so an update reaches everyone straight away.**
+
+With Claude: open this folder in Claude Code, signed in to the owner's account, and ask it to update the artifact at the link above. Details it will need:
+
+- Artifact id (slug): `be899347-40b3-4993-8594-77b1b79cc713`
+- Publish `index.html` and the ten `.js` files in the table above. Leave out `serve.js`, `tests/`, `README.md` and `CLAUDE.md`.
+- Get the current version first, and base the update on it. If the live version isn't the one you last published, look at what changed before replacing it.
+
+**Limits on that host:** scripts can come only from the page itself, cdnjs, jsdelivr or unpkg. Images from other sites are blocked, and so are `alert`, `confirm` and `prompt`. The `claude:search` description in `index.html` must be true and under 600 characters.
+
+**Somewhere else:** it's a static site, so the same 11 files work on any static web host. Progress will then be saved only in each person's browser.
+
+## What's known to be unfinished
+
+**Not tested**
+- On a real phone. Only phone-sized windows on a Mac have been tried.
+- How the engine sound comes across.
+- Saving progress to a Claude account, from start to finish.
+
+**Numbers entered from memory.** They're typical textbook values, but nobody has checked them against a source:
+- Fracture toughness for all materials, and the carbon/epoxy and heat-treated 4340 steel figures
+- Bolt strengths and gear tooth (Lewis) factors
+- The heat sink airflow formula
+- Satellite paint, solar panel and battery figures
+
+**Simplifications** are listed on each page under "Where it stops working".
+
+Accounts, badges and streaks were left out on purpose. They're a lot of work and don't help anyone learn the material.
+
+## Ideas that were discussed but not built
+
+- Watch a few people use it without helping them, and fix where they get stuck. **Do this first.**
+- A switch to feet, pounds and mph
+- Short stories of real failures, such as the Tacoma Narrows Bridge or the de Havilland Comet
+- Shareable "beat my design" links
+- A bridge-breaking game, and a paper-plane lab
+- Aircraft stability as a topic, if the list is ever reopened
+
+## License
+
+None has been chosen, so by default nobody else has permission to reuse the code. The owner should add a license before inviting outside contributors.

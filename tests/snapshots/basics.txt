@@ -1,0 +1,116 @@
+ok   simple deflection a=1.3 0.012437128203703705 0.012437160035334554
+ok    Mmax 12285 12285
+ok    end moment+1 1 1
+ok   simple deflection a=2 0.013888888888888892 0.013888888881944764
+ok    Mmax 14000 14000
+ok    end moment+1 1 1
+ok   simple deflection a=3.1 0.010515517138888892 0.010515525883096743
+ok    Mmax 9765 9765
+ok    end moment+1 1 1
+ok   cant deflection a=1.3 0.0653738425925926 0.06537384257118033
+ok    Mmax 29000 29000
+ok    end moment+1 1 1
+ok   cant deflection a=2 0.09074074074074076 0.09074074071527759
+ok    Mmax 36000 36000
+ok    end moment+1 1 1
+ok   cant deflection a=3.1 0.14343634259259264 0.14343634256076332
+ok    Mmax 47000 47000
+ok    end moment+1 1 1
+ok   ISA 5km 0.7361136812696553 0.7364
+ok   LEO-GEO dv 3.89255651378999 3.893
+ok   tof h 5.2750587883001145 5.27
+ok   28.5 deg 4.255956731341581 4.25
+ok   reversed same 3.89255651378999 3.89255651378999
+ok   worst ratio 15.584905940084788 15.58
+ok   sidereal day 86163.57055057827 86164
+wing 0.5997290759274442 0.04608134950287065 13333.67999786524 13.014572758770528 17.563067966029216 28.14027715300006
+wing challenge solutions 796
+beam challenge 4.107142857142857 11.130434782608695 54
+beam-reactions 3.500 56.100 A simply supported beam spans 8 m. It carries 9 kN at 6 m from the left support, plus 4 kN/m over its full length. What is the reaction at the left support?
+beam-moment 2.000 376.000 A 6 m cantilever carries 20 kN at its free tip and 2 kN/m along its length. What is the magnitude of the moment at the wall?
+beam-stress 3.550 183.673 A solid rectangular section 90 mm wide and 160 mm deep carries a bending moment of 18 kN·m about its strong axis. What is the peak bending stress?
+beam-deflection 0.031 52.419 A 2 m cantilever of steel (E = 200 GPa) has a 50 × 180 mm section (width × depth). What is the tip deflection under a 3.5 kN tip load?
+wing-lift 1.327 257.985 A wing of 34 m² flies at 70 m/s in air of density 1.007 kg/m³ with C<sub>L</sub> = 0.5. How much lift does it make?
+wing-slope 0.219 1.210 A wing has aspect ratio 11, span efficiency e = 0.8 and zero-lift angle −3°. Starting from the thin-airfoil slope of 2π per radian, what is C<sub>L</sub> at α = 8°?
+wing-drag 7.506 23.595 An aircraft has C<sub>D0</sub> = 0.02, aspect ratio 13 and e = 0.8. What is its lift-to-drag ratio at C<sub>L</sub> = 0.9?
+wing-stall 12.778 79.243 An aircraft weighs 22 kN, with 26 m² of wing and C<sub>L,max</sub> = 1.4. What is its stall speed at sea level (ρ = 1.225 kg/m³) in a turn at a load factor of 1.5?
+orbit-speed 6.898 7.784 What is the speed of a satellite in a circular Earth orbit at 1450 km altitude? Use μ = 398,600 km³/s² and R<sub>E</sub> = 6,378 km.
+orbit-period 96.684 363.698 An Earth orbit has a perigee altitude of 750 km and an apogee altitude of 16000 km. What is its period? Use μ = 398,600 km³/s² and R<sub>E</sub> = 6,378 km.
+orbit-transfer 0.857 2.458 A spacecraft leaves a 500 km circular orbit on a Hohmann transfer to 29,000 km altitude. What Δv does the first burn need? Use μ = 398,600 km³/s² and R<sub>E</sub> = 6,378 km.
+orbit-rocket 127.118 33464.519 A stage has a burnout mass of 3,750 kg and an I<sub>sp</sub> of 400 s. How much propellant does it need for a Δv of 1.75 km/s? Use g₀ = 9.81 m/s².
+cycle-carnot 23.333 422.222 An engine takes in 150 kW of heat at 1450 K and rejects heat at 310 K. What is the most power it could possibly deliver?
+cycle-otto 54.084 64.155 What is the ideal thermal efficiency of an air-standard Otto cycle with a compression ratio of 11? Use k = 1.4.
+cycle-compressor 424.992 962.836 A compressor takes in air at 300 K and raises its pressure by a factor of 25. Its isentropic efficiency is 0.8. What is the exit temperature? Use k = 1.4.
+cycle-brayton 213.587 574.480 An ideal Brayton cycle takes in air at 300 K, with a pressure ratio of 20 and a turbine inlet temperature of 1500 K. What is the net work per kilogram of air? Use c<sub>p</sub> = 1.005 kJ/(kg·K) and k = 1.4.
+control-frequency 0.356 11.254 A 14 kg mass hangs on a spring of stiffness 3900 N/m. What is its undamped natural frequency in hertz?
+control-damping 0.023 4.101 A system has m = 7 kg, c = 16 N·s/m and k = 650 N/m. What is its damping ratio?
+control-overshoot 4.599 72.925 A standard second-order system has a damping ratio of 0.5. By what percentage does its step response overshoot?
+control-error 2.439 83.333 A spring-loaded positioner of stiffness 35 N/m is driven by a proportional controller with K<sub>p</sub> = 160 N/m. For a constant target, what is the steady-state error as a percentage of the target?
+mat-elastic 0.068 11.495 A aluminum (E = 72 GPa) rod 17 mm in diameter and 4 m long carries 6 kN in tension. How much does it stretch, assuming it stays elastic?
+mat-permanent 0.736 5.514 An aluminum bar (E = 72 GPa) is pulled to a total strain of 4.5%, where the stress is 510 MPa, and then unloaded. What strain remains?
+mat-fracture 0.914 91.352 A wide plate with K<sub>Ic</sub> = 70 MPa·√m carries a tensile stress of 350 MPa. How long can an edge crack grow before the plate breaks? Use K = 1.12σ√(πa).
+mat-fatigue 1.091 6.970 A steel shaft has an endurance limit of 340 MPa and an ultimate strength of 1100 MPa. Its stress alternates by ±50 MPa about a mean of 140 MPa. What is the Goodman safety factor for infinite life?
+mat-select 3.002 30.418 A solid steel beam (E = 207 GPa, ρ = 7850 kg/m³) has a mass of 32 kg. You replace it with aluminum (E = 72 GPa, ρ = 2780 kg/m³), with the same length and bending stiffness and a square section scaled to suit. What is the new mass?
+launch-liftoff 1.952 6.877 A rocket with a mass of 580 t lifts off with 9,100 kN of thrust. What is its initial upward acceleration?
+launch-q 2.011 182.035 A rocket passes 15 km at 600 m/s. Model density as ρ = 1.225·e^(−h/H) kg/m³ with H = 8 km. What is the dynamic pressure?
+launch-stages 6.682 12.182 A two-stage rocket has these values. Stage 1: I<sub>sp</sub> = 310 s, mass ratio 3. Stage 2: I<sub>sp</sub> = 430 s, mass ratio 4.8. What total Δv can it produce? Use g₀ = 9.81 m/s².
+fluid-bernoulli 7.485 67.365 Water (ρ = 998 kg/m³) flows at 2.5 m/s in a 100 mm pipe that narrows smoothly to 50 mm. Ignoring friction and height, how far does the pressure fall?
+fluid-laminar 2.000 768.000 Oil with ρ = 890 kg/m³ and μ = 0.3 Pa·s flows at 0.3 m/s through 20 m of 35 mm pipe. What pressure drop does friction cause?
+fluid-loss 0.328 95.721 28.3 L/s of water flows through 100 m of 120 mm pipe with a Darcy friction factor of 0.026. What is the friction head loss? Use g = 9.81 m/s².
+fluid-pump 0.612 41.654 A pump raises 29 L/s of water (ρ = 998 kg/m³) through a total head of 50 m at 60% efficiency. How much shaft power does it need? Use g = 9.81 m/s².
+fluid-bl 1.936 11.456 Air (ν = 1.5×10⁻⁵ m²/s) flows at 8 m/s along a smooth flat plate. How thick is the laminar boundary layer 0.6 m from the front edge?
+heat-wall 17.218 921.053 A 24 m² wall has 100 mm of brick (k = 0.7 W/m·K) and 170 mm of insulation (k = 0.035 W/m·K). The air films add 0.12 m²·K/W inside and 0.04 outside. The air temperatures differ by 30 °C. How much heat leaks through?
+heat-sink 22.889 113.750 A 70 W chip sits on a heat sink. The paste between them has a resistance of 0.25 K/W. The fins have an effective area of 0.22 m² and h = 30 W/m²·K, in 20 °C air. How hot does the chip get?
+heat-fin 14.142 99.322 A thin straight fin is 40 mm tall and 0.5 mm thick, with k = 16 W/m·K and h = 70 W/m²·K. Treat the tip as insulated. What is the fin efficiency?
+heat-lumped 0.731 27.012 A 24 mm steel ball (ρ = 7,850 kg/m³, c = 475 J/kg·K, k = 45 W/m·K) leaves a furnace at 250 °C into 25 °C air with h = 100 W/m²·K. How long until it reaches 80 °C?
+heat-rad 0.293 7.173 A satellite must shed 1500 W from a radiator at 330 K with emissivity 0.8. The panel radiates from one side and absorbs nothing. How much area does it need? Use σ = 5.67×10⁻⁸ W/m²·K⁴.
+rot-roll 2.215 8.371 A thin hollow ball (I = 2/3 mr²) starts from rest and rolls without slipping down a drop of 4 m. How fast is it moving at the bottom? Use g = 9.81 m/s².
+rot-spinup 0.105 304.944 A solid disc flywheel has a mass of 60 kg and a radius of 0.35 m. A motor applies a steady 10 N·m. How long does it take to go from rest to 2,200 rpm?
+rot-pendulum 0.964 2.741 A uniform rod 1.5 m long swings from a pivot 0.6 m from its center. What is the period of small swings? Use g = 9.81 m/s².
+rot-wheel 0.500 600.000 A satellite at rest has a moment of inertia of 150 kg·m². It spins up an internal wheel of 0.04 kg·m² to 1,500 rpm, measured against the stars. How long does the satellite take to turn 120°? Ignore the spin-up time.
+rot-gyro 0.039 9.992 A 2.5 kg solid disc of radius 0.2 m spins at 4,500 rpm on a light horizontal axle. The axle is held at one end, 0.05 m from the disc. How fast does the axle swing around the support? Use g = 9.81 m/s².
+col-slender 14.428 491.539 A tube has an outer diameter of 80 mm, a wall 5 mm thick and a length of 1.5 m. It is fixed at the base and free on top. What is its slenderness ratio KL/r?
+col-euler 0.243 34.882 A solid round aluminum rod (E = 69 GPa) is 28 mm across, 1.75 m long and pinned at both ends. At what compressive load does it buckle?
+shaft-stress 1.490 319.492 A hollow shaft has an outer diameter of 70 mm and an inner diameter of 56 mm. It carries 350 N·m of torque. What is the largest shear stress?
+shaft-twist 0.185 33.254 A solid aluminum shaft (G = 26 GPa) is 40 mm across and 1.75 m long. How far does 250 N·m twist it?
+shaft-power 10.339 68.699 A solid shaft must deliver 70 kW at 2,500 rpm without the shear stress passing 40 MPa. How wide must it be?
+catch-vt 48.329 104.403 A 170 t ship falls belly-first through air of 1.2 kg/m³. It shows the air an area of 460 m², with a drag coefficient of 1.1. What is its terminal velocity? Use g = 9.81 m/s².
+catch-stop 25.761 420.367 A 160 t ship is upright and falling at 80 m/s. Its engines can give 4 MN. What is the lowest height at which full thrust can still stop it? Ignore the air and fuel burned. Use g = 9.81 m/s².
+catch-lean 0.411 6.144 An upright 160 t ship hovers in a 18 m/s crosswind. It shows the wind 340 m² with a drag coefficient of 1.1. How far must it lean its thrust into the wind to stay put? Use ρ = 1.2 kg/m³ and g = 9.81 m/s².
+adv-flip 195.675 804.219 A 160 t ship falls belly-first at 75 m/s. Treat it as a uniform rod 55 m long. To flip, its engines give 3.5 MN, 18 m behind the center of mass, swiveled 8° one way for the first 45° of the turn and the other way for the rest. Assume it keeps falling at 75 m/s during the flip. It then brakes with 6.5 MN straight up. How high must it start the flip to stop exactly at the arms? Use g = 9.81 m/s².
+nz-mach 0.576 3.098 A jet flies at 700 m/s through air at 280 K. What is its Mach number? Use γ = 1.4 and R = 287 J/kg·K.
+nz-throat 158.485 1128.948 Gas with γ = 1.4 flows from a 1,500 kPa tank through a nozzle and reaches the speed of sound at the throat. What is the pressure there?
+nz-flow 0.010 4.399 Air at 1,100 kPa and 530 K leaks through a smooth hole 10 mm across into the room. The flow is choked. What is the mass flow rate? Use γ = 1.4 and R = 287 J/kg·K.
+nz-area 1.176 116.344 A nozzle must speed gas with γ = 1.4 up to Mach 3.9. How many times larger than the throat must the exit area be?
+nz-thrust 94.212 1800.060 An engine burns 375 kg/s. Its exhaust leaves at 3,200 m/s and 40 kPa, through an exit 1.2 m wide. The air outside is at 0 kPa. What is the thrust?
+adv-shock 84.393 995.197 A supersonic wind tunnel’s nozzle is designed for Mach 2.8. It is fed with air at 1,100 kPa. What outside pressure would hold a normal shock exactly at the exit? Use γ = 1.4.
+mp-wrench 10.854 712.950 An M16 bolt has a stress area of 157 mm² and a proof strength of 970 MPa. What wrench torque tightens it to 75% of proof? Use T = 0.2Fd.
+mp-share 20.600 64.500 A bolt is tightened to 50 kN. The bolt supplies 26% of the joint’s stiffness, and the plates supply the rest. A 7 kN pull is then applied to the joint. What is the force in the bolt?
+mp-gear 7.333 480.000 A motor gives 15 N·m to a gear with 25 teeth, which drives one with 102 teeth. Ignoring friction, what torque comes out?
+mp-tooth 4.283 510.204 A gear has 24 teeth, a module of 3.5 mm and a face 35 mm wide. It carries 25 N·m. Use the Lewis equation with Y = 0.337 to find the bending stress in a tooth. Ignore dynamic effects.
+mp-life 37.037 222222.222 A ball bearing is rated at 24 kN for a million turns. It carries 4.5 kN at 1,200 rpm. For how many hours will 90% of these bearings last?
+adv-bolt 0.982 11.578 A class 8.8 M16 bolt (stress area 157 mm², proof strength 600 MPa) is tightened to 75% of proof. Its stiffness is 250 N/µm, and the plates it clamps are 5 times stiffer. The joint is pulled by a force that cycles between 0 and 21 kN. Find the safety factor against fatigue with the Goodman line, using S<sub>e</sub> = 129 MPa and S<sub>u</sub> = 830 MPa. The preload stays constant.
+tw-hoop 14.000 180.000 An airliner cabin is a cylinder of radius 2.5 m with a skin 1.25 mm thick. The inside is 55 kPa above the outside. What is the hoop stress in the skin?
+tw-bredt 2.469 166.667 A closed rectangular box is 650 mm by 180 mm, measured to the middle of its walls, which are 1.5 mm thick. It carries 7 kN·m of torque. What is the shear stress in the walls?
+tw-twist 0.077 13.263 A closed aluminum box (G = 28 GPa) is 500 mm by 220 mm to the middle of its 1.5 mm walls, and 2 m long. How far does 7 kN·m twist it?
+tw-open 1.667 160.714 A C-channel has two 70 mm flanges and a 180 mm web, all 2.5 mm thick. It carries 20 N·m of pure torque and its ends are free to warp. What is the largest shear stress?
+tw-panel 6.738 263.193 A long aluminum skin panel (E = 73 GPa, ν = 0.33) is 2.25 mm thick, with stringers 160 mm apart. Treat its edges as simply supported, so k = 4. At what compressive stress does it buckle elastically?
+sat-shadow 34.819 36.589 A satellite is in a circular orbit 1,500 km up, with the sun in the plane of its orbit. How long does it spend in Earth’s shadow on each orbit? Use R = 6,378 km and μ = 398,600 km³/s². Treat the shadow as a cylinder.
+sat-panel 0.369 6.371 A satellite uses a steady 750 W. Each orbit has 58 min of sun and 36 min of shadow. Its panels always face the sun and turn 26% of the light into power. 90% of the energy sent through the battery comes back. What panel area does it need? Sunlight is 1,361 W/m².
+sat-battery 125.000 3083.333 A satellite uses 750 W through 36 min of shadow. To last for years, its battery should give up no more than 25% of its charge each time. What capacity does it need? Ignore discharge losses.
+sat-temp 160.692 482.075 A small sphere floats in sunlight far from any planet. It absorbs 70% of sunlight and has an infrared emissivity of 0.7. Heat spreads evenly through it. What temperature does it settle at? Use 1,361 W/m² and σ = 5.67×10⁻⁸ W/m²K⁴.
+sat-gain 13.373 53.373 A dish antenna is 3.6 m wide and 55% efficient. What is its gain at 10 GHz, in decibels?
+adv-propped 1.500 102.000 A cantilever 6 m long is fixed at the left wall and carries 10 kN/m over its full length. A rigid prop also supports it 3.6 m from the wall, with no gap. What force does the prop carry?
+adv-glide 14.603 80.321 An aircraft weighs 15 kN, with S = 26 m², aspect ratio 10, e = 0.85 and C<sub>D0</sub> = 0.024. The engine quits at 0 m, where ρ = 1.225 kg/m³. What speed gives the longest glide in still air?
+adv-mission 471.592 13543.681 A spacecraft must arrive with a mass of 3,500 kg after a Hohmann transfer from a 500 km to a 29,000 km circular orbit. Its engine has I<sub>sp</sub> = 330 s. How much propellant do both burns use? Use μ = 398,600 km³/s², R<sub>E</sub> = 6,378 km and g₀ = 9.81 m/s².
+adv-brayton 25.023 47.247 A gas turbine takes in air at 300 K with a pressure ratio of 16 and a turbine inlet temperature of 1600 K. The compressor is 82% efficient and the turbine 90% (both isentropic). What is the cycle’s thermal efficiency? Use k = 1.4 and constant c<sub>p</sub>.
+adv-gains 125.000 9000.000 A mass-spring-damper has m = 4 kg, c = 3.5 N·s/m and k = 10 N/m. Choose K<sub>p</sub> and K<sub>d</sub> to give ω<sub>n</sub> = 8 rad/s and ζ = 0.5 with no integral action. Then add integral action. What K<sub>i</sub> puts the loop on the edge of instability?
+adv-paris 39737.886 2144928.947 An inspection could miss an edge crack up to 1.5 mm long. The stress cycles between 0 and 180 MPa, and K<sub>Ic</sub> = 50 MPa·√m. Crack growth follows da/dN = 10⁻¹¹(ΔK)³, in m/cycle with ΔK in MPa·√m. How many cycles until fracture? Use ΔK = 1.12Δσ√(πa).
+adv-cells 3.635 174.684 A wing box has two closed cells side by side, sharing one vertical web. Both are 180 mm tall. One is 300 mm wide and the other is 400 mm wide. Every wall is 2 mm thick. The box carries 3 kN·m of torque. What is the shear stress in the outer walls of the wider cell?
+adv-link 0.121 27062.934 A satellite transmits 7 W at 6 GHz through a 13 dBi antenna. The ground station is 900 km away with a 33 dBi dish and a system noise temperature of 260 K. Other losses are 4 dB. The receiver needs an E<sub>b</sub>/N₀ of 9 dB, margin included. What is the highest data rate?
+adv-rod 5.308 62.761 A uniform 8 kg rod, 1.4 m long, hangs from a pivot at its top. A 7 g bullet moving horizontally at 350 m/s hits the bottom end and sticks there. How far does the rod swing, measured from vertical? Use g = 9.81 m/s².
+adv-shaft 10.225 53.147 A solid shaft takes 30 kW at 1,300 rpm from a 125 mm gear, mounted midway between two bearings 400 mm apart. Count only the tangential gear force and treat the bearings as simple supports. The steel yields at 300 MPa. What diameter gives a static safety factor of 2.5 by von Mises?
+adv-pump 1.735 13.050 A pump delivers H = 55 − 0.07Q² (H in m, Q in L/s). It lifts water 20 m through 100 m of 90 mm pipe with f = 0.022 and minor losses ΣK = 5. The pump is 70% efficient. What shaft power does it draw? Use ρ = 998 kg/m³ and g = 9.81 m/s².
+adv-hx 0.742 35.766 Oil (c = 2.1 kJ/kg·K) flows at 1.5 kg/s and must cool from 130 to 80 °C. Water (c = 4.18 kJ/kg·K) enters at 15 °C at 2.1 kg/s, in counterflow. U = 400 W/m²·K. What area does the heat exchanger need?
+adv-maxq 1.532 2.293 A rocket climbs straight up with constant net acceleration through air with ρ = 1.225·e^(−h/H) kg/m³ and H = 8.5 km. Its structure can take 34 kPa of dynamic pressure. What is the largest thrust-to-weight ratio it can hold? Use g = 9.81 m/s² and ignore drag.
+schedule ok
