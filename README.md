@@ -75,6 +75,7 @@ Compared in December 2026 with [Princeton's published requirements](https://ua.p
 | `armscene.js` | The 3D arm and workshop. Separate from `scene.js` |
 | `arm.js` | Robot arm page: dragging, jobs, tuning and messages |
 | `serve.js` | Local preview server. Not published |
+| `build.js`, `site/` | Make the website version in `dist/`: link preview, icon, not-found page. Not used by the Claude version |
 | `tests/` | The tests. Not published |
 
 The scripts are ordinary `<script>` tags that share global names, so their order at the bottom of `index.html` matters.
@@ -140,6 +141,7 @@ On claude.ai, `connect()` in `app.js` also saves problem results to the artifact
 | `basics`, `cycles-control`, `materials`, `advanced`, `lessons` | Known values, plus a comparison with saved output in `tests/snapshots` |
 | `robot-arm` | The arm's motion against a separate derivation, its lesson, its challenge and its problems |
 | `core-topics` | The seven topics added for the degree comparison, checked against simulations, published tables and separate solutions |
+| `website-build` | The website version has the right files, unchanged scripts, and nothing that only works on Claude |
 | The rest | Practice problems recalculated from their wording by a separate method, with random numbers each time |
 
 If you change a model on purpose, the snapshot tests will fail and show what moved. Check that the change is right, then run `node tests/run.js --update`.
@@ -157,12 +159,14 @@ The live page is a Claude artifact, and only its owner's Claude account can upda
 With Claude: open this folder in Claude Code, signed in to the owner's account, and ask it to update the artifact at the link above. Details it will need:
 
 - Artifact id (slug): `be899347-40b3-4993-8594-77b1b79cc713`
-- Publish `index.html` and the 13 `.js` files in the table above. Leave out `serve.js`, `tests/`, `README.md` and `CLAUDE.md`.
+- Publish `index.html` and the 13 `.js` files in the table above. Leave out `serve.js`, `build.js`, `site/`, `tests/`, `README.md` and `CLAUDE.md`.
 - Get the current version first, and base the update on it. If the live version isn't the one you last published, look at what changed before replacing it.
 
 **Limits on that host:** scripts can come only from the page itself, cdnjs, jsdelivr or unpkg. Images from other sites are blocked, and so are `alert`, `confirm` and `prompt`. The `claude:search` description in `index.html` must be true and under 600 characters.
 
-**Somewhere else:** it's a static site, so the same 14 files work on any static web host. Progress will then be saved only in each person's browser.
+**On its own website:** `node build.js https://the-address` writes `dist/`, which works on any static web host. It adds a link preview and icon, tags each script with a version so visitors never mix old and new files, and removes the one sentence about Claude accounts. Progress is then saved only in each person's browser.
+
+For Cloudflare Pages, connect the GitHub repository with build command `node build.js`, output folder `dist`, and an environment variable `SITE_URL` set to the site's address. After that, every push to `main` updates the site. Don't host it on the same Render account as Due Back: free hosting limits are shared, and a busy day here could affect the alerts there.
 
 ## What's known to be unfinished
 
