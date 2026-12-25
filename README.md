@@ -3,7 +3,7 @@
 A mechanical and aerospace engineering playground that runs in the browser. It teaches degree-level engineering to curious people with no background: guess first, play with a live model, then follow the derivation and solve problems.
 
 - **Live page:** https://claude.ai/artifact/QXeSW6zhSAkeAGL8KRwAQi (public, hosted as a Claude artifact)
-- **What's in it:** 14 topics, plus three 3D pages: a rocket launch, a tower catch and a robot arm
+- **What's in it:** 21 topics, plus three 3D pages: a rocket launch, a tower catch and a robot arm
 - **Built with:** plain HTML, CSS and JavaScript. No framework, no build step, no packages to install
 
 The name comes from "max q", the moment in a launch when the air pushes hardest on the rocket.
@@ -30,11 +30,29 @@ The owner chose the audience, the depth, the finished topic list and the colors.
 
 - **Accessible and still advanced.** Front-page questions and lessons use everyday words. The derivations and advanced problems stay at university level. Don't water down one end to serve the other.
 - **Surprise over coverage.** Each topic opens with a question that makes someone think "wait, really?"
-- **The topic list is finished.** The robot arm was the one late addition. Improve what's there before adding more. General physics, chemistry and biology were considered and left out.
+- **The topic list is finished.** The owner asked for it to match a Princeton mechanical and aerospace degree, and the comparison is below. Improve what's there before adding more. General physics, chemistry and biology were considered and left out.
 - **Not green.** The owner doesn't want it to look like Due Back, a separate project of theirs. The look is blue graph paper, or a navy blueprint in dark mode.
 - **Red means something.** It marks loads, forces, limits and the point being controlled. Don't use it as decoration. The exception is temperature shading.
 - **Be honest about limits.** Every page has a "Where it stops working" section. If you simplify something, say so there.
 - **No personal details and no real company branding** on the page. The ships are original designs with typical numbers. The one exception, at the owner’s request: the About page says it was made by someone with a degree in Mechanical and Aerospace Engineering.
+
+## How it compares with a degree
+
+Compared in December 2026 with [Princeton's published requirements](https://ua.princeton.edu/fields-study/departmental-majors-degree-bachelor-science-engineering/mechanical-and-aerospace) and its course titles and descriptions, not with syllabi or problem sets.
+
+| Course | Topics here |
+|---|---|
+| MAE 206 Dynamics | `rotation`, `vibration` |
+| MAE 221 Thermodynamics | `cycles`, `heatpump` |
+| MAE 222 Fluids | `fluids`, `nozzle` |
+| MAE 223 Solids | `beams`, `stress`, `columns` |
+| MAE 305 Engineering math | `ode` |
+| MAE 324 Materials | `materials`, `micro` |
+| MAE 433 Control | `control`, `vibration`, robot arm |
+| Aerospace choices (331, 335, 341, 342, 426, 427) | `wings`, `stability`, `shock`, `nozzle`, `orbits`, `satellite`, `cycles`, launch, catch |
+| Mechanical choices | `machine`, `heat`, `fluids` |
+
+**Thin or missing:** root locus, Nyquist plots and state space; finite elements; combustion chemistry; open-channel flow; viscoelasticity; microcontrollers. **Can't be done in an app:** labs (224), design and manufacturing projects (321, 322) and the thesis.
 
 ## What each file does
 
@@ -66,13 +84,18 @@ Each topic has a short id, and everything is found by that id.
 
 | Menu name | id | | Menu name | id |
 |---|---|---|---|---|
-| Beams | `beams` | | Spacecraft | `satellite` |
-| Columns | `columns` | | Cycles | `cycles` |
-| Thin walls | `thinwall` | | Fluids | `fluids` |
-| Materials | `materials` | | Heat | `heat` |
-| Wings | `wings` | | Machines | `machine` |
-| Nozzles | `nozzle` | | Rotation | `rotation` |
-| Orbits | `orbits` | | Control | `control` |
+| Beams | `beams` | | Engine cycles | `cycles` |
+| Stress | `stress` | | Heat pumps | `heatpump` |
+| Columns and shafts | `columns` | | Pumps and pipes | `fluids` |
+| Thin walls | `thinwall` | | Heat transfer | `heat` |
+| Materials | `materials` | | Bolts and gears | `machine` |
+| Inside metals | `micro` | | Rotation | `rotation` |
+| Wings | `wings` | | Resonance | `vibration` |
+| Aircraft stability | `stability` | | Control | `control` |
+| Nozzles | `nozzle` | | Differential equations | `ode` |
+| Shock waves | `shock` | | | |
+| Orbits | `orbits` | | | |
+| Spacecraft | `satellite` | | | |
 
 The pieces of a topic:
 
@@ -87,9 +110,9 @@ The pieces of a topic:
 
 **Watch out for id clashes.** `app.js` builds ids for every slider as `r-<key>` and `n-<key>`, so never use those prefixes in `index.html`. The test checks for this.
 
-Drop-down menus are the one untidy part: each needs its own line in both `show()` and `controls()` in `app.js`. Copy an existing one.
+Drop-down menus: add an entry to `MENUS` in `app.js`. Older topics wire theirs by hand in `show()` and `controls()`.
 
-`nozzle` and `machine` are the newest topics and good ones to copy. `tests/structure.js` tells you if you forget a piece.
+`vibration` and `shock` are good ones to copy. They use the shared chart helpers `board()`, `plot()` and `nice()`. The Topics menu also sets the order of the skills on the Review page. `tests/structure.js` tells you if you forget a piece.
 
 ## The 3D pages
 
@@ -115,6 +138,7 @@ On claude.ai, `connect()` in `app.js` also saves problem results to the artifact
 | `flights` | Both simulators, including the autopilots, hand flying and the ways to fail |
 | `basics`, `cycles-control`, `materials`, `advanced`, `lessons` | Known values, plus a comparison with saved output in `tests/snapshots` |
 | `robot-arm` | The arm's motion against a separate derivation, its lesson, its challenge and its problems |
+| `core-topics` | The seven topics added for the degree comparison, checked against simulations, published tables and separate solutions |
 | The rest | Practice problems recalculated from their wording by a separate method, with random numbers each time |
 
 If you change a model on purpose, the snapshot tests will fail and show what moved. Check that the change is right, then run `node tests/run.js --update`.
@@ -150,6 +174,8 @@ With Claude: open this folder in Claude Code, signed in to the owner's account, 
 - Bolt strengths and gear tooth (Lewis) factors
 - The heat sink airflow formula
 - Satellite paint, solar panel and battery figures
+- The refrigerant's fitted properties, the steel phase map and the carbon diffusion figures
+- The published shock and refrigerant values used as references in `tests/core-topics.js`
 
 **Simplifications** are listed on each page under "Where it stops working".
 
@@ -164,7 +190,6 @@ Accounts, badges and streaks were left out on purpose. They're a lot of work and
 - Short stories of real failures, such as the Tacoma Narrows Bridge or the de Havilland Comet
 - Shareable "beat my design" links
 - A bridge-breaking game, and a paper-plane lab
-- Aircraft stability as a topic, if the list is ever reopened
 
 ## License
 

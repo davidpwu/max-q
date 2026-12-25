@@ -119,4 +119,54 @@ adv-shaft 10.225 53.147 A solid shaft takes 30 kW at 1,300 rpm from a 125 mm gea
 adv-pump 1.735 13.050 A pump delivers H = 55 − 0.07Q² (H in m, Q in L/s). It lifts water 20 m through 100 m of 90 mm pipe with f = 0.022 and minor losses ΣK = 5. The pump is 70% efficient. What shaft power does it draw? Use ρ = 998 kg/m³ and g = 9.81 m/s².
 adv-hx 0.742 35.766 Oil (c = 2.1 kJ/kg·K) flows at 1.5 kg/s and must cool from 130 to 80 °C. Water (c = 4.18 kJ/kg·K) enters at 15 °C at 2.1 kg/s, in counterflow. U = 400 W/m²·K. What area does the heat exchanger need?
 adv-maxq 1.532 2.293 A rocket climbs straight up with constant net acceleration through air with ρ = 1.225·e^(−h/H) kg/m³ and H = 8.5 km. Its structure can take 34 kPa of dynamic pressure. What is the largest thrust-to-weight ratio it can hold? Use g = 9.81 m/s² and ignore drag.
+st-weld 4.679 176.604 A bar is pulled with a stress of 150 MPa along its length. A weld crosses it, and the direction square to the weld is 60° from the pull. How much stress pulls the weld open?
+st-principal 48.284 212.956 A point feels σ<sub>x</sub> = 120 MPa, σ<sub>y</sub> = 50 MPa and τ<sub>xy</sub> = 35 MPa. What is the largest tension on any cut through it?
+st-vm 0.965 8.660 A shaft’s surface feels a bending stress of 160 MPa and a twisting shear stress of 85 MPa. The steel yields at 300 MPa. What is the safety factor by the von Mises rule?
+st-hole 7.895 500.000 A wide plate 180 mm across and 4 mm thick is pulled with 29 kN. It has a small 12 mm hole in the middle. Using the stress far from the hole and K<sub>t</sub> = 3, what is the stress at the edge of the hole?
+st-thermal 24.150 144.000 A copper bar fits exactly between two rigid walls. It warms up by 50 °C. With E = 120 GPa and α = 17 × 10⁻⁶ per °C, how large is the compressive stress?
+adv-rosette 55.710 244.849 Three strain gauges on a steel part point at 0°, 45° and 90°. They read 700, 200 and 100 microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?
+mi-lever 12.346 87.179 An alloy with 38% nickel has separated into two phases. One holds 19% nickel and the other 83%. What percentage of the alloy is the low-nickel phase?
+mi-pearl 10.569 91.870 A steel with 0.5% carbon cools slowly to just below 727 °C. How much of it is pearlite? Use 0.022% for ferrite and 0.76% for pearlite.
+mi-grain 83.541 520.000 A metal has σ₀ = 100 MPa and k<sub>y</sub> = 0.7 MPa·√m. What is its yield strength with grains 20 µm across?
+mi-density 2.652 19.292 Tungsten forms body-centered cubic crystals, with 2 atoms in each cube. At a certain temperature the cube is 0.31792 nm wide. The atoms weigh 183.84 g/mol. What is the density?
+mi-diffuse 1.311 67.641 Atoms diffuse through a metal with an activation energy of 160 kJ/mol. How many times faster do they spread at 920 °C than at 860 °C?
+adv-case 1.086 116.196 A gear of 0.2% carbon steel sits in a furnace at 970 °C that holds its surface at 1.1% carbon. How long until the carbon reaches 0.65% at a depth of 1.3 mm? Use D₀ = 2.3 × 10⁻⁵ m²/s, Q = 148 kJ/mol and erf(0.4769) = 0.5.
+sa-volume 0.629 14.693 A wing has an area of 24 m² and a chord of 1.8 m. The tail sits 3.5 m behind it. How big must the tail be for a tail volume ratio V<sub>H</sub> of 0.65?
+sa-neutral 36.034 76.333 A plane has V<sub>H</sub> = 0.7, a tail lift slope a<sub>t</sub> = 4.2 per radian and a whole-plane lift slope a = 5 per radian. The wing’s downwash takes away e = 0.45 of the tail’s change in angle. The wing’s lift acts at 25% of the chord. Where is the neutral point?
+sa-load 3.000 28.557 A 1,200 kg plane balances at 28% of its 1.5 m chord. A 70 kg passenger sits down 1.2 m behind that point. The neutral point is at 42%. What static margin is left?
+sa-tail 0.138 1.500 A plane weighs 13 kN and balances 0.2 m ahead of its wing’s lift. The curved wing also makes a nose-down moment of 1.1 kN·m. The tail is 4 m behind the wing’s lift. How hard must the tail push down?
+sa-phugoid 13.587 113.223 A plane cruising at 185 m/s gets nudged and starts slowly trading height for speed and back. About how long does each swoop take?
+adv-short 0.312 0.962 Near level flight, a plane obeys α̇ = −2α + q and q̇ = −17α − 3.5q − 0.5α̇, where q is the pitch rate. Time is in seconds. What is the damping ratio of its short, quick wobble?
+sh-cone 5.307 56.569 A jet flies level at Mach 2.5, 18 km up. Treat the speed of sound as the same at every height. How far past you is it when you hear the boom?
+sh-normal 1.266 13.833 Air at Mach 3.3 meets a shock slanted at 56° to the flow. How many times does the pressure rise? Use γ = 1.4.
+sh-heat 38.600 2104.850 Air at 275 K meets the nose of a plane at Mach 4.6 and comes to a stop. How hot does it get? Use γ = 1.4.
+sh-fan 15.623 64.197 Air at Mach 2.6 and 100 kPa turns smoothly around a corner and speeds up to Mach 3.6. What is its pressure now? Use γ = 1.4.
+sh-angle 4.672 38.308 A photo of a wind tunnel at Mach 4.2 shows a shock slanted at 52° coming off a wedge. What is the wedge angle? Use γ = 1.4.
+adv-ackeret 2.672 11.532 A thin diamond-shaped wing, 4% as thick as it is long, flies at Mach 2.5 tilted 5°. Skin friction adds a drag coefficient of 0.007. What is its lift-to-drag ratio by thin-wing theory?
+vb-sag 1.115 7.050 You set a machine on springs and they squash by 140 mm. How many times a second does it bounce if you tap it?
+vb-amp 0.178 800.000 A 150 N force shakes a machine on springs of stiffness 40 kN/m. It pushes at 1.4 times the natural frequency, and the damping ratio is 0.06. How far does the machine swing each way?
+vb-pass 8.460 5684.892 A 150 kg motor shakes at 50 Hz. Only 10% of the shaking force may reach the floor. Ignoring damping, how stiff can its mounts be in total?
+vb-decay 0.004 0.142 You tap a beam and record it. The swing drops from 26 mm to 3 mm over 8 full cycles. What is the damping ratio?
+vb-decibel 0.020 1264.911 A Bode plot shows 8 dB at some frequency. You feed in a sine wave 32 units tall at that frequency. How tall is what comes out?
+adv-unbalance 0.135 4.808 A 120 kg fan sits on springs that give it a natural frequency of 9 Hz and a damping ratio of 0.05. Its rotor has an unbalance (mass × offset) of 0.08 kg·m and turns at 1,300 rpm. How far does the fan shake each way?
+hp-carnot 6.753 36.394 A heat pump keeps a house at 22 °C when it is 3 °C outside. What is the highest COP that physics allows?
+hp-power 0.200 7.600 A house leaks 320 W for every degree between inside and outside. It is 34 °C colder outside, and the heat pump’s COP is 2.6. How much electric power does it use?
+hp-cycle 2.306 8.600 In a refrigerator, the fluid enters the compressor at h₁ = 399 kJ/kg, leaves it at h₂ = 442 kJ/kg, and leaves the condenser at h₃ = 240 kJ/kg. What is its COP for cooling?
+hp-flash 16.432 53.333 Liquid refrigerant with h₃ = 244 kJ/kg squirts through a valve into low pressure. There, boiling liquid has 191 kJ/kg, and it takes another 211 kJ/kg to boil completely. What percentage of it flashes to vapor?
+hp-flow 11.111 107.692 An air conditioner removes 10.5 kW from a house. Each kilogram of refrigerant soaks up 170 kJ as it boils. How much refrigerant must flow each second?
+adv-hp 0.858 5.241 A heat pump delivers 5 kW. Refrigerant enters the compressor at h₁ = 396 kJ/kg. A perfect compressor would raise it by 41 kJ/kg, but this one is 75% efficient. It leaves the condenser at h₃ = 251 kJ/kg. How much power does the compressor need?
+od-first 15.000 90.482 Coffee at 90 °C sits in a 23 °C room. It cools at a rate equal to its temperature difference divided by 10 minutes. How warm is it after 40 minutes?
+od-eigen 2.000 10.000 Two linked quantities follow ẋ = 5·x + 1·y and ẏ = 3·x + 5·y. What is the larger eigenvalue, which sets how fast they grow?
+od-second 0.429 0.701 A system obeys ẍ + 13ẋ + 36x = 0. It starts at x = 1, at rest. What is x after 0.25 seconds?
+od-mode 1.501 22473.758 A copper bar 290 mm long has both ends held cold. Its diffusivity is 117 mm²/s. How long does the slowest sine wave (n = 1) take to fade to half its height?
+od-step 0.004 62.500 You simulate heat in a 150 mm bar by splitting it into 80 equal slices. The diffusivity is 85 mm²/s. What is the largest time step before the simple forward method blows up?
+adv-fourier 10.798 282.730 A 240 mm bar starts at 280 °C all along its length. At t = 0 both ends are plunged into ice water and held at 0 °C. The diffusivity is 80 mm²/s. Keeping only the first sine wave, how hot is the middle after 72 s?
+fluid-scale 0.833 200.000 You test a 1:8 scale model of a car in a pressurized wind tunnel, where the air is 4 times denser than outside. The real car drives at 32 m/s. How fast must the tunnel air move to match the Reynolds number? Viscosity is the same.
+fluid-jet 7.854 7068.583 A water jet 45 mm across hits a flat wall square on at 42 m/s and splashes sideways. How hard does it push? Water’s density is 1,000 kg/m³.
+cycle-thrust 2.500 240.000 A jet engine on a plane flying at 240 m/s swallows 425 kg of air each second and throws it back at 365 m/s. Ignoring the fuel’s mass, how much thrust does it make?
+control-gm 4.437 20.000 The gain around a loop, with feedback, is 150 ÷ [s(s + 5)(s + 10)]. How many decibels could you raise the gain before it goes unstable?
+control-pm 4.764 84.289 The gain around a loop, with feedback, is 122.1 ÷ [s(s + 7)]. Its size drops to 1 at ω = 10 rad/s. What is the phase margin?
+wing-circ 10.776 6927.212 A long cylinder of radius 0.4 m spins at 100 rad/s in a 10 m/s wind and drags air around with it. In ideal flow, how much lift does each meter make? Use ρ = 1.225 kg/m³.
+rot-coriolis 50.000 2700.000 A 55 kg person walks straight outward at 4 m/s along a painted line on a platform turning at 2.2 rad/s. How much sideways push do their feet need?
+beam-truss 5.774 80.000 A triangular truss holds 60 kN at its peak. Its two sloping bars each rise at 55° from the supports. How hard is each sloping bar squeezed?
 schedule ok

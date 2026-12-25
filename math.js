@@ -298,6 +298,65 @@ function heat({ sink, watts, air, fins, finH, finT, amb, warm }) {
 }
 
 function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Stress at a point, from every angle. MPa and degrees; tension is positive.
+function stress({ strx, stry, shr, cutA, sigy }) {
+  const avg = (strx + stry) / 2, half = (strx - stry) / 2, R = Math.hypot(half, shr), at = deg => { const u = 2 * deg * Math.PI / 180; return { n: avg + half * Math.cos(u) + shr * Math.sin(u), t: shr * Math.cos(u) - half * Math.sin(u) }; };
+  const s1 = avg + R, s2 = avg - R, vm = Math.sqrt(strx * strx - strx * stry + stry * stry + 3 * shr * shr), tresca = Math.max(Math.abs(s1), Math.abs(s2), s1 - s2);
+  return { avg, R, s1, s2, vm, tresca, at, cut: at(cutA), thp: Math.atan2(2 * shr, strx - stry) * 90 / Math.PI, nf: vm > 1e-9 ? sigy / vm : Infinity, nt: tresca > 1e-9 ? sigy / tresca : Infinity };
+}
+const erf = x => { // series near zero, continued fraction far out
+  const a = Math.abs(x); if (a > 6) return Math.sign(x); if (a < 2.5) { let t = a, s = a; for (let n = 1; n < 80; n++) { t *= -a * a / n; s += t / (2 * n + 1); } return Math.sign(x) * s * 2 / Math.sqrt(Math.PI); }
+  let f = 0; for (let n = 60; n > 0; n--) f = n / 2 / (a + f); return Math.sign(x) * (1 - Math.exp(-a * a) / (a + f) / Math.sqrt(Math.PI)); };
+// Slowly cooled plain-carbon steel, with the phase boundaries drawn as straight lines. Percent by weight, °C, µm, hours.
+const STEEL = { eut: .76, fer: .022, cem: 6.7, Te: 727, Ta: 912, top: 2.14, Ttop: 1147, surf: 1.1, s0: 70, ky: .74 };
+function micro({ carb, mtemp, grainD, soakH }) {
+  const Z = STEEL, A3 = Z.Ta - (Z.Ta - Z.Te) * carb / Z.eut, Acm = Z.Te + (Z.Ttop - Z.Te) * (carb - Z.eut) / (Z.top - Z.eut), upper = carb < Z.eut ? A3 : Acm; let phases, c1 = carb, c2 = carb, w1 = 1;
+  if (mtemp >= upper) phases = 'aust'; else if (mtemp > Z.Te) { if (carb < Z.eut) { phases = 'fer+aust'; c1 = Z.fer * (Z.Ta - mtemp) / (Z.Ta - Z.Te); c2 = Z.eut * (Z.Ta - mtemp) / (Z.Ta - Z.Te); } else { phases = 'aust+cem'; c1 = Z.eut + (Z.top - Z.eut) * (mtemp - Z.Te) / (Z.Ttop - Z.Te); c2 = Z.cem; } } else { phases = 'fer+cem'; c1 = Z.fer; c2 = Z.cem; }
+  if (c2 > c1) w1 = Math.min(1, Math.max(0, (c2 - carb) / (c2 - c1)));
+  const pearl = carb <= Z.eut ? Math.max(0, (carb - Z.fer) / (Z.eut - Z.fer)) : (Z.cem - carb) / (Z.cem - Z.eut), hot = phases === 'aust', TK = mtemp + 273.15, D = mtemp > Z.Te ? 2.3e-5 * Math.exp(-148e3 / 8.314 / TK) : 6.2e-7 * Math.exp(-80e3 / 8.314 / TK), t = soakH * 3600;
+  return { phases, upper, c1, c2, w1, w2: 1 - w1, pearl, D, hot, reach: Math.sqrt(D * t) * 1e3, conc: mm => Z.surf - (Z.surf - carb) * erf(mm / 1e3 / 2 / Math.sqrt(D * t)), yield: Z.s0 + Z.ky / Math.sqrt(grainD * 1e-6) };
+}
+// A small airplane in pitch: balance, stability and what it does after a gust. cgPos is % of chord behind the leading edge.
+const PLANE = { m: 1100, S: 16, c: 1.5, aw: 4.6, at: 4, wash: .4, ac: .25, cmac: -.05, Iy: 1900, CD0: .03, K: .055, set: -2, tau: .5, rho: 1.112 };
+function stability({ cgPos, tailA, tailL, flyV, gust }) {
+  const B = PLANE, g = 9.80665, h = cgPos / 100, W = B.m * g, q = B.rho * flyV * flyV / 2, k = B.at * (1 - B.wash), VH = tailA * tailL / (B.S * B.c), a = B.aw + k * tailA / B.S, hn = B.ac + VH * k / a, SM = hn - h, cma = a * (h - hn);
+  const lt = tailL - (h - B.ac) * B.c, Mac = B.cmac * q * B.S * B.c, Lt = (W * (h - B.ac) * B.c + Mac) / tailL, Lw = W - Lt, alpha = Lw / (q * B.S * B.aw), elev = (Lt / (q * tailA * B.at) - alpha * (1 - B.wash) - B.set * Math.PI / 180) / B.tau * 180 / Math.PI;
+  const Z = q * B.S * a / (B.m * flyV), Ma = q * B.S * B.c * cma / B.Iy, Mq = -q * tailA * B.at * lt * lt / flyV / B.Iy, Md = Mq * B.wash, w2 = -Ma - Z * Mq, sum = Z - Mq - Md, Tph = Math.SQRT2 * Math.PI * flyV / g;
+  // Full motion: speed, climb angle, pitch and pitch rate after an upward gust tilts the airflow
+  const CL0 = W / (q * B.S), drag = CL => B.CD0 + B.K * CL * CL, thrust = q * B.S * drag(CL0), f = ([V, gm, th, r]) => { const da = th - gm, qq = B.rho * V * V / 2, CL = CL0 + a * da, gd = (qq * B.S * CL - W * Math.cos(gm)) / (B.m * V); return [(thrust - qq * B.S * drag(CL)) / B.m - g * Math.sin(gm), gd, r, (qq * B.S * B.c * cma * da - qq * tailA * B.at * lt * lt / V * (r + B.wash * (r - gd))) / B.Iy, V * Math.sin(gm)]; };
+  const fly = () => { let y = [flyV, 0, gust * Math.PI / 180, 0, 0], t = 0, end = 'flying'; const dt = .02, out = [[0, y[2], 0, y[2], flyV]], add = (u, v, s) => u.map((x, i) => x + v[i] * s);
+    while (t < 60 - 1e-9) { const k1 = f(y), k2 = f(add(y, k1, dt / 2)), k3 = f(add(y, k2, dt / 2)), k4 = f(add(y, k3, dt)); y = y.map((x, i) => x + dt / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])); t += dt; const da = y[2] - y[1]; out.push([t, da, y[4], y[2], y[0]]); if (Math.abs(da) > .28 || y[0] < 12) { end = 'lost'; break; } } return { out, end }; };
+  return { h, hn, SM, VH, a, cma, q, W, Lt, Lw, alpha: alpha * 180 / Math.PI, elev, Tph, stable: SM > 0, wsp: w2 > 0 ? Math.sqrt(w2) : 0, zsp: w2 > 0 ? sum / 2 / Math.sqrt(w2) : 0, Mac, fly };
+}
+// Supersonic air meeting a wedge, then turning away again over its shoulder. Degrees; air with γ = 1.4.
+const RAD = Math.PI / 180, turnFor = (M, b) => { const s = Math.sin(b) ** 2; return Math.atan(2 / Math.tan(b) * (M * M * s - 1) / (M * M * (1.4 + Math.cos(2 * b)) + 2)); };
+const pmAngle = M => Math.sqrt(6) * Math.atan(Math.sqrt((M * M - 1) / 6)) - Math.atan(Math.sqrt(M * M - 1));
+function wedge({ shM, wedgeA, turnO }) {
+  const M = shM, th = wedgeA * RAD, mu = Math.asin(1 / M); let lo = mu, hi = Math.PI / 2; for (let i = 0; i < 80; i++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; turnFor(M, a) < turnFor(M, b) ? lo = a : hi = b; } const bm = (lo + hi) / 2, thMax = turnFor(M, bm), detached = th > thMax;
+  let b = Math.PI / 2; if (!detached) { let l = mu, u = bm; for (let i = 0; i < 80; i++) { const c = (l + u) / 2; turnFor(M, c) < th ? l = c : u = c; } b = (l + u) / 2; }
+  const Mn = Math.max(1, M * Math.sin(b)), n2 = Mn * Mn, p = 1 + 7 / 6 * (n2 - 1), rho = 2.4 * n2 / (.4 * n2 + 2), p0 = (rho) ** 3.5 * (1 / p) ** 2.5, Mn2 = Math.sqrt((1 + .2 * n2) / (1.4 * n2 - .2)), M2 = detached ? Mn2 : Mn2 / Math.sin(b - th);
+  let M3 = null, p32 = 1; if (M2 > 1) { const goal = Math.min(pmAngle(M2) + turnO * RAD, 129 * RAD); let l = M2, u = 200; for (let i = 0; i < 80; i++) { const c = (l + u) / 2; pmAngle(c) < goal ? l = c : u = c; } M3 = (l + u) / 2; p32 = ((1 + .2 * M2 * M2) / (1 + .2 * M3 * M3)) ** 3.5; }
+  return { mu: mu / RAD, beta: b / RAD, thMax: thMax / RAD, bMax: bm / RAD, detached, Mn, p, rho, T: p / rho, p0, M2, M3, p31: p * p32, T0: 1 + .2 * M * M, nu2: M2 > 1 ? pmAngle(M2) / RAD : 0, nu3: M3 ? pmAngle(M3) / RAD : 0 };
+}
+// A machine on springs, shaken by a steady rhythm and starting from rest. kg, kN/m, N, Hz.
+function vibration({ vibM, vibK, vibZ, vibF, drvF }) {
+  const k = vibK * 1e3, wn = Math.sqrt(k / vibM), w = 2 * Math.PI * drvF, r = w / wn, mag = x => 1 / Math.hypot(1 - x * x, 2 * vibZ * x), pass = x => Math.hypot(1, 2 * vibZ * x) * mag(x), lag = x => Math.atan2(2 * vibZ * x, 1 - x * x), X0 = vibF / k, X = X0 * mag(r), ph = lag(r), wd = wn * Math.sqrt(1 - vibZ * vibZ), A = X * Math.sin(ph), Bc = (vibZ * wn * A - X * w * Math.cos(ph)) / wd;
+  return { k, wn, fn: wn / 2 / Math.PI, r, w, X0, X, mag, pass, lag, phase: ph * 180 / Math.PI, T: pass(r), peak: vibZ < Math.SQRT1_2 ? 1 / (2 * vibZ * Math.sqrt(1 - vibZ * vibZ)) : 1, sag: 9.80665 / wn / wn, c: 2 * vibZ * Math.sqrt(k * vibM), x: t => X * Math.sin(w * t - ph) + Math.exp(-vibZ * wn * t) * (A * Math.cos(wd * t) + Bc * Math.sin(wd * t)) };
+}
+// A heat pump using a fluid close to R-134a. Property fits near 0–40 °C: heat capacities and boiling pressure slope are constants.
+const FRIDGE = { cl: 1.41, cv: 1.1, hg0: 198.6, hgT: .56, p0: 292.8, B: 2662 }, hLiq = t => FRIDGE.cl * t, hVap = t => FRIDGE.hg0 + FRIDGE.hgT * t, sLiq = t => FRIDGE.cl * Math.log((t + 273.15) / 273.15), sVap = t => sLiq(t) + (hVap(t) - hLiq(t)) / (t + 273.15), pBoil = t => FRIDGE.p0 * Math.exp(-FRIDGE.B * (1 / (t + 273.15) - 1 / 273.15));
+function heatpump({ job, outT, inT, gapT, compE, leakUA }) {
+  const heatUp = job === 'warm', src = heatUp ? outT : inT, dst = heatUp ? inT : outT, need = Math.max(0, leakUA * (heatUp ? inT - outT : outT - inT)) / 1e3, te = src - gapT, tc = Math.max(te + 2, dst + gapT), K = 273.15, h1 = hVap(te), T2s = (tc + K) * Math.exp((sVap(te) - sVap(tc)) / FRIDGE.cv), h2s = hVap(tc) + FRIDGE.cv * (T2s - tc - K), h2 = h1 + (h2s - h1) / (compE / 100), h3 = hLiq(tc), w = h2 - h1, qL = h1 - h3, qH = h2 - h3, cop = (heatUp ? qH : qL) / w, W = need / cop, lift = dst - src;
+  return { te, tc, h1, h2, h2s, h3, w, qL, qH, cop, need, W, QL: heatUp ? need - W : need, QH: heatUp ? need : need + W, carnot: lift > 0 ? ((heatUp ? dst : src) + K) / lift : Infinity, p1: pBoil(te), p2: pBoil(tc), t2: tc + (h2 - hVap(tc)) / FRIDGE.cv, x4: (h3 - hLiq(te)) / (hVap(te) - hLiq(te)), md: need / (heatUp ? qH : qL) };
+}
+// Heat spreading along a bar whose ends are held at 0 °C, built from sine waves. mm²/s, m, % of 10 minutes.
+const SHAPES = { block: 'Hot middle half', left: 'Hot left half', full: 'Hot all over' };
+function heatbar({ shape, warmT, terms, diffA, barL }) {
+  const a = diffA * 1e-6, t = warmT * 6, N = Math.round(terms), b = n => 200 / (n * Math.PI) * (shape === 'block' ? Math.cos(n * Math.PI / 4) - Math.cos(3 * n * Math.PI / 4) : shape === 'left' ? 1 - Math.cos(n * Math.PI / 2) : 1 - Math.cos(n * Math.PI)), rate = n => a * (n * Math.PI / barL) ** 2;
+  const T = (f, time = t, m = N) => { let s = 0; for (let n = 1; n <= m; n++) s += b(n) * Math.sin(n * Math.PI * f) * Math.exp(-rate(n) * time); return s; };
+  return { a, t, N, b, rate, T, mid: T(.5), start: f => shape === 'full' ? 100 : shape === 'left' ? (f < .5 ? 100 : 0) : f > .25 && f < .75 ? 100 : 0, tau: 1 / rate(1), amp: n => b(n) * Math.exp(-rate(n) * t) };
+}
+
 const sig = (x, n = 4) => { if (!isFinite(x)) return '–'; if (x === 0) return '0'; const d = Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(x)))); return Number(x.toFixed(Math.min(d, 8))).toLocaleString('en-US', { maximumFractionDigits: Math.min(d, 8) }); };
 
 // Each skill: g(pick) -> { q, unit, ans, hint, steps }. pick(lo, hi, step) draws a random value.
@@ -682,6 +741,207 @@ const SKILLS = [
     const Q = p(20, 40, 1), H = p(7, 8.5, .5), g = 9.81, a = Q * 1e3 * Math.E / (1.225 * H * 1e3), n = a / g + 1;
     return { q: `A rocket climbs straight up with constant net acceleration through air with ρ = 1.225·e^(−h/H) kg/m³ and H = ${H} km. Its structure can take ${Q} kPa of dynamic pressure. What is the largest thrust-to-weight ratio it can hold? Use g = 9.81 m/s² and ignore drag.`, unit: '', ans: n,
       hint: 'Write q in terms of h using v² = 2ah, and find its peak. Then turn net acceleration into thrust-to-weight.', steps: [`q = ρ₀ah·e^(−h/H), which peaks at h = H`, `q<sub>max</sub> = ρ₀aH/e, so a = ${Q},000·e/(1.225·${H * 1e3}) = ${sig(a)} m/s²`, `T/W = 1 + a/g = <b>${sig(n)}</b>`] }; } },
+  { id: 'st-weld', topic: 'stress', name: 'Stress on an angled weld', g(p) {
+    const s = p(40, 200, 10), th = p(20, 70, 5), v = s * Math.cos(th * RAD) ** 2;
+    return { q: `A bar is pulled with a stress of ${s} MPa along its length. A weld crosses it, and the direction square to the weld is ${th}° from the pull. How much stress pulls the weld open?`, unit: 'MPa', ans: v,
+      hint: 'With only one stress, σ<sub>n</sub> = σ<sub>x</sub>cos²θ.', steps: [`cos²${th}° = ${sig(Math.cos(th * RAD) ** 2)}`, `σ<sub>n</sub> = ${s}·${sig(Math.cos(th * RAD) ** 2)} = <b>${sig(v)} MPa</b>`, 'The rest shows up as shear along the weld.'] }; } },
+  { id: 'st-principal', topic: 'stress', name: 'Largest stress at a point', g(p) {
+    const x = p(40, 160, 10), y = p(0, 60, 10), t = p(20, 90, 5), a = (x + y) / 2, R = Math.hypot((x - y) / 2, t);
+    return { q: `A point feels σ<sub>x</sub> = ${x} MPa, σ<sub>y</sub> = ${y} MPa and τ<sub>xy</sub> = ${t} MPa. What is the largest tension on any cut through it?`, unit: 'MPa', ans: a + R,
+      hint: 'Find the center of Mohr’s circle, σ<sub>avg</sub>, and its radius R. The largest stress is at the right-hand end.', steps: [`σ<sub>avg</sub> = (${x} + ${y})/2 = ${sig(a)} MPa`, `R = √((${x} − ${y})²/4 + ${t}²) = ${sig(R)} MPa`, `σ₁ = σ<sub>avg</sub> + R = <b>${sig(a + R)} MPa</b>`] }; } },
+  { id: 'st-vm', topic: 'stress', name: 'Safety against yielding', g(p) {
+    const x = p(60, 200, 10), t = p(20, 100, 5), Y = p(250, 600, 50), v = Math.sqrt(x * x + 3 * t * t);
+    return { q: `A shaft’s surface feels a bending stress of ${x} MPa and a twisting shear stress of ${t} MPa. The steel yields at ${Y} MPa. What is the safety factor by the von Mises rule?`, unit: '', ans: Y / v,
+      hint: 'With one pull and one shear, σ<sub>vm</sub> = √(σ<sub>x</sub>² + 3τ<sub>xy</sub>²).', steps: [`σ<sub>vm</sub> = √(${x}² + 3·${t}²) = ${sig(v)} MPa`, `n = ${Y}/${sig(v)} = <b>${sig(Y / v)}</b>`] }; } },
+  { id: 'st-hole', topic: 'stress', name: 'Stress beside a hole', g(p) {
+    const F = p(5, 40, 1), w = p(80, 200, 10), t = p(3, 10, 1), d = p(6, 16, 2), nom = F * 1e3 / (w * t);
+    return { q: `A wide plate ${w} mm across and ${t} mm thick is pulled with ${F} kN. It has a small ${d} mm hole in the middle. Using the stress far from the hole and K<sub>t</sub> = 3, what is the stress at the edge of the hole?`, unit: 'MPa', ans: 3 * nom,
+      hint: 'A small round hole triples the stress beside it, however small the hole is.', steps: [`Far away: ${F},000/(${w}·${t}) = ${sig(nom)} MPa`, `At the hole: K<sub>t</sub>·${sig(nom)} = <b>${sig(3 * nom)} MPa</b>`] }; } },
+  { id: 'st-thermal', topic: 'stress', name: 'Heating a trapped bar', g(p) {
+    const [n, E, a] = [['steel', 200, 12], ['aluminum', 70, 23], ['copper', 120, 17]][p(0, 2, 1)], dT = p(15, 60, 5), v = E * a * dT / 1e3;
+    return { q: `A ${n} bar fits exactly between two rigid walls. It warms up by ${dT} °C. With E = ${E} GPa and α = ${a} × 10⁻⁶ per °C, how large is the compressive stress?`, unit: 'MPa', ans: v,
+      hint: 'The walls squeeze out exactly the stretch the heat would have caused: σ = EαΔT.', steps: [`Blocked stretch: αΔT = ${sig(a * dT)} × 10⁻⁶`, `σ = EαΔT = <b>${sig(v)} MPa</b>`, 'The bar’s length and thickness don’t matter, unless it buckles.'] }; } },
+  { id: 'adv-rosette', adv: 1, topic: 'stress', name: 'Reading a strain rosette', g(p) {
+    const a = p(300, 900, 50), c = p(-200, 200, 50), b = p(100, 700, 50), g = 2 * b - a - c, m = (a + c) / 2, R = Math.hypot((a - c) / 2, g / 2), e1 = m + R, e2 = m - R, v = 200e3 / (1 - .09) * (e1 + .3 * e2) * 1e-6;
+    return { q: `Three strain gauges on a steel part point at 0°, 45° and 90°. They read ${a}, ${b} and ${String(c).replace('-', '−')} microstrain (millionths). With E = 200 GPa and ν = 0.3, what is the largest principal stress?`, unit: 'MPa', ans: v,
+      hint: 'The shear strain is γ<sub>xy</sub> = 2ε₄₅ − ε₀ − ε₉₀. Use Mohr’s circle for strain, where half of γ<sub>xy</sub> goes on the vertical axis. Then σ₁ = E(ε₁ + νε₂)/(1 − ν²).',
+      steps: [`γ<sub>xy</sub> = 2ε₄₅ − ε₀ − ε₉₀ = ${sig(g).replace('-', '−')} microstrain`, `Center ${sig(m).replace('-', '−')}, radius √((ε₀ − ε₉₀)²/4 + (γ<sub>xy</sub>/2)²) = ${sig(R)}`, `ε₁ = ${sig(e1)}, ε₂ = ${sig(e2).replace('-', '−')} microstrain`, `σ₁ = E(ε₁ + νε₂)/(1 − ν²) = <b>${sig(v)} MPa</b>`] }; } },
+  { id: 'mi-lever', topic: 'micro', name: 'How much of each phase', g(p) {
+    const a = p(5, 25, 1), b = p(60, 90, 1), c = p(a + 10, b - 10, 1), v = (b - c) / (b - a) * 100;
+    return { q: `An alloy with ${c}% nickel has separated into two phases. One holds ${a}% nickel and the other ${b}%. What percentage of the alloy is the low-nickel phase?`, unit: '%', ans: v,
+      hint: 'Lever rule: the share of one phase is the distance to the other phase, divided by the whole distance.', steps: [`W = (C₂ − C₀)/(C₂ − C₁) = (${b} − ${c})/(${b} − ${a})`, `= <b>${sig(v)}%</b>`] }; } },
+  { id: 'mi-pearl', topic: 'micro', name: 'Pearlite in a steel', g(p) {
+    const c = p(.1, .7, .05), v = (c - .022) / (.76 - .022) * 100;
+    return { q: `A steel with ${sig(c)}% carbon cools slowly to just below 727 °C. How much of it is pearlite? Use 0.022% for ferrite and 0.76% for pearlite.`, unit: '%', ans: v,
+      hint: 'All the austenite left at 727 °C turns into pearlite. Use the lever rule just above that temperature.', steps: [`W<sub>p</sub> = (${sig(c)} − 0.022)/(0.76 − 0.022)`, `= <b>${sig(v)}%</b>`] }; } },
+  { id: 'mi-grain', topic: 'micro', name: 'Strength from smaller grains', g(p) {
+    const s0 = p(50, 120, 10), k = p(.3, .8, .05), d = p(4, 80, 4), v = s0 + k / Math.sqrt(d * 1e-6);
+    return { q: `A metal has σ₀ = ${s0} MPa and k<sub>y</sub> = ${sig(k)} MPa·√m. What is its yield strength with grains ${d} µm across?`, unit: 'MPa', ans: v,
+      hint: 'Hall–Petch: σ<sub>y</sub> = σ₀ + k<sub>y</sub>/√d, with d in meters.', steps: [`√d = √(${d} × 10⁻⁶) = ${sig(Math.sqrt(d * 1e-6))}`, `σ<sub>y</sub> = ${s0} + ${sig(k / Math.sqrt(d * 1e-6))} = <b>${sig(v)} MPa</b>`] }; } },
+  { id: 'mi-density', topic: 'micro', name: 'Density from the crystal', g(p) {
+    const [n, M, a, k, w] = [['Aluminum', 26.98, .4049, 4, 'face-centered'], ['Copper', 63.55, .3615, 4, 'face-centered'], ['Iron', 55.85, .2866, 2, 'body-centered'], ['Nickel', 58.69, .3524, 4, 'face-centered'], ['Tungsten', 183.84, .3165, 2, 'body-centered'], ['Gold', 196.97, .4078, 4, 'face-centered']][p(0, 5, 1)], T = p(0, 400, 50), L = a * (1 + T * 1.5e-5), v = k * M / (6.022e23 * (L * 1e-7) ** 3);
+    return { q: `${n} forms ${w} cubic crystals, with ${k} atoms in each cube. At a certain temperature the cube is ${L.toFixed(5)} nm wide. The atoms weigh ${M} g/mol. What is the density?`, unit: 'g/cm³', ans: v,
+      hint: 'Divide the mass of the atoms in one cube by its volume. One mole is 6.022 × 10²³ atoms, and 1 nm = 10⁻⁷ cm.', steps: [`Mass in one cube: ${k}·${M}/(6.022 × 10²³) = ${sig(k * M / .6022, 4)} × 10⁻²⁴ g`, `Volume: (${L.toFixed(5)} × 10⁻⁷)³ = ${sig((L * 10) ** 3, 4)} × 10⁻²⁴ cm³`, `Density = <b>${sig(v)} g/cm³</b>`] }; } },
+  { id: 'mi-diffuse', topic: 'micro', name: 'Hotter means faster atoms', g(p) {
+    const Q = p(80, 200, 10), a = p(700, 900, 20), b = a + p(40, 200, 20), v = Math.exp(Q * 1e3 / 8.314 * (1 / (a + 273.15) - 1 / (b + 273.15)));
+    return { q: `Atoms diffuse through a metal with an activation energy of ${Q} kJ/mol. How many times faster do they spread at ${b} °C than at ${a} °C?`, unit: '×', ans: v,
+      hint: 'D = D₀ exp(−Q/RT), with T in kelvin and R = 8.314 J/mol·K. D₀ cancels in the ratio.', steps: [`T₁ = ${(a + 273.15).toFixed(2)} K, T₂ = ${(b + 273.15).toFixed(2)} K`, `Ratio = exp[(Q/R)(1/T₁ − 1/T₂)] = <b>${sig(v)}</b>`] }; } },
+  { id: 'adv-case', adv: 1, topic: 'micro', name: 'How long to harden a gear', g(p) {
+    const T = p(900, 1000, 10), x = p(.5, 1.5, .1), [z, e] = [[.4769, .5], [.5951, .6], [.7329, .7], [.9062, .8]][p(0, 3, 1)], C0 = p(.1, .25, .05), Cs = 1.1, C = Cs - (Cs - C0) * e, D = 2.3e-5 * Math.exp(-148e3 / 8.314 / (T + 273.15)), t = (x / 1e3 / 2 / z) ** 2 / D / 3600;
+    return { q: `A gear of ${sig(C0)}% carbon steel sits in a furnace at ${T} °C that holds its surface at ${Cs}% carbon. How long until the carbon reaches ${sig(C)}% at a depth of ${sig(x)} mm? Use D₀ = 2.3 × 10⁻⁵ m²/s, Q = 148 kJ/mol and erf(${z}) = ${e}.`, unit: 'h', ans: t,
+      hint: '(C<sub>s</sub> − C)/(C<sub>s</sub> − C₀) = erf(x/2√(Dt)). Find D at this temperature, find the bracket, then solve for t.', steps: [`D = D₀ exp(−Q/RT) = ${sig(D * 1e12)} × 10⁻¹² m²/s`, `(${Cs} − ${sig(C)})/(${Cs} − ${sig(C0)}) = ${e}, so x/2√(Dt) = ${z}`, `t = x²/(4·${z}²·D) = <b>${sig(t)} h</b>`] }; } },
+  { id: 'sa-volume', topic: 'stability', name: 'Size of the tail', g(p) {
+    const S = p(10, 30, 1), c = p(1, 2, .1), l = p(3, 7, .5), V = p(.4, .8, .05), v = V * S * c / l;
+    return { q: `A wing has an area of ${S} m² and a chord of ${sig(c)} m. The tail sits ${sig(l)} m behind it. How big must the tail be for a tail volume ratio V<sub>H</sub> of ${sig(V)}?`, unit: 'm²', ans: v,
+      hint: 'V<sub>H</sub> = S<sub>t</sub>l<sub>t</sub>/(Sc). A longer arm lets you use a smaller tail.', steps: [`S<sub>t</sub> = V<sub>H</sub>Sc/l<sub>t</sub> = ${sig(V)}·${S}·${sig(c)}/${sig(l)}`, `= <b>${sig(v)} m²</b>`] }; } },
+  { id: 'sa-neutral', topic: 'stability', name: 'Finding the neutral point', g(p) {
+    const V = p(.4, .8, .05), at = p(3.2, 4.4, .2), a = p(4.8, 5.8, .2), e = p(.3, .5, .05), v = (.25 + V * at / a * (1 - e)) * 100;
+    return { q: `A plane has V<sub>H</sub> = ${sig(V)}, a tail lift slope a<sub>t</sub> = ${sig(at)} per radian and a whole-plane lift slope a = ${sig(a)} per radian. The wing’s downwash takes away e = ${sig(e)} of the tail’s change in angle. The wing’s lift acts at 25% of the chord. Where is the neutral point?`, unit: '% chord', ans: v,
+      hint: 'h<sub>n</sub> = h<sub>ac</sub> + V<sub>H</sub>(a<sub>t</sub>/a)(1 − e).', steps: [`V<sub>H</sub>(a<sub>t</sub>/a)(1 − e) = ${sig(V * at / a * (1 - e))}`, `h<sub>n</sub> = 0.25 + ${sig(V * at / a * (1 - e))} = <b>${sig(v)}% of the chord</b>`] }; } },
+  { id: 'sa-load', topic: 'stability', name: 'Loading the back seat', g(p) {
+    const m = p(900, 1300, 50), h = p(20, 30, 1), b = p(60, 120, 5), d = p(.8, 1.4, .1), c = 1.5, hn = p(42, 52, 1), nh = h + b * d / (m + b) / c * 100;
+    return { q: `A ${m.toLocaleString('en-US')} kg plane balances at ${h}% of its 1.5 m chord. A ${b} kg passenger sits down ${sig(d)} m behind that point. The neutral point is at ${hn}%. What static margin is left?`, unit: '% chord', ans: hn - nh,
+      hint: 'The balance point moves back by passenger mass × distance ÷ new total mass.', steps: [`Shift: ${b}·${sig(d)}/${m + b} = ${sig(b * d / (m + b) * 1e3)} mm, or ${sig(nh - h)}% of the chord`, `New balance point: ${sig(nh)}%`, `Margin = ${hn} − ${sig(nh)} = <b>${sig(hn - nh)}%</b>`] }; } },
+  { id: 'sa-tail', topic: 'stability', name: 'Which way the tail pushes', g(p) {
+    const W = p(8, 15, .5), x = p(.05, .25, .05), l = p(3.5, 6, .5), M = p(.4, 1.5, .1), v = (W * x + M) / l;
+    return { q: `A plane weighs ${sig(W)} kN and balances ${sig(x)} m ahead of its wing’s lift. The curved wing also makes a nose-down moment of ${sig(M)} kN·m. The tail is ${sig(l)} m behind the wing’s lift. How hard must the tail push down?`, unit: 'kN', ans: v,
+      hint: 'Take moments about the point where the wing’s lift acts, so that lift drops out.', steps: [`Weight ahead of the wing: ${sig(W)}·${sig(x)} = ${sig(W * x)} kN·m nose down`, `Tail push = (${sig(W * x)} + ${sig(M)})/${sig(l)} = <b>${sig(v)} kN</b>`, 'The wing must lift this much extra.'] }; } },
+  { id: 'sa-phugoid', topic: 'stability', name: 'The slow swoop', g(p) {
+    const V = p(30, 250, 5), v = Math.SQRT2 * Math.PI * V / 9.81;
+    return { q: `A plane cruising at ${V} m/s gets nudged and starts slowly trading height for speed and back. About how long does each swoop take?`, unit: 's', ans: v,
+      hint: 'Lanchester’s result for the phugoid is T<sub>ph</sub> = √2·πV/g. The plane itself doesn’t matter.', steps: [`T<sub>ph</sub> = √2·π·${V}/9.81 = <b>${sig(v)} s</b>`] }; } },
+  { id: 'adv-short', adv: 1, topic: 'stability', name: 'The quick wobble', g(p) {
+    const Z = p(1, 2.4, .1), Mq = p(1.5, 4, .1), Md = p(.4, 1.2, .1), Ma = p(6, 24, 1), w = Math.sqrt(Ma + Z * Mq), z = (Z + Mq + Md) / 2 / w;
+    return { q: `Near level flight, a plane obeys α̇ = −${sig(Z)}α + q and q̇ = −${Ma}α − ${sig(Mq)}q − ${sig(Md)}α̇, where q is the pitch rate. Time is in seconds. What is the damping ratio of its short, quick wobble?`, unit: '', ans: z,
+      hint: 'Eliminate q to get a single equation, α̈ + 2ζω<sub>n</sub>α̇ + ω<sub>n</sub>²α = 0, then match the terms.', steps: [`ω<sub>n</sub>² = ${Ma} + ${sig(Z)}·${sig(Mq)} = ${sig(w * w)}, so ω<sub>n</sub> = ${sig(w)} rad/s`, `2ζω<sub>n</sub> = ${sig(Z)} + ${sig(Mq)} + ${sig(Md)} = ${sig(Z + Mq + Md)}`, `ζ = <b>${sig(z)}</b>`] }; } },
+  { id: 'sh-cone', topic: 'shock', name: 'When the boom arrives', g(p) {
+    const M = p(1.2, 3, .1), h = p(8, 20, 1), v = h * Math.sqrt(M * M - 1);
+    return { q: `A jet flies level at Mach ${sig(M)}, ${h} km up. Treat the speed of sound as the same at every height. How far past you is it when you hear the boom?`, unit: 'km', ans: v,
+      hint: 'The boom trails behind on a cone whose half-angle μ satisfies sinμ = 1/M.', steps: [`μ = asin(1/${sig(M)}) = ${sig(Math.asin(1 / M) / RAD)}°`, `Distance = ${h}/tanμ = <b>${sig(v)} km</b>`] }; } },
+  { id: 'sh-normal', topic: 'shock', name: 'Pressure jump across a slanted shock', g(p) {
+    const M = p(1.8, 4, .1), b = p(38, 60, 2), n = M * Math.sin(b * RAD), v = 1 + 7 / 6 * (n * n - 1);
+    return { q: `Air at Mach ${sig(M)} meets a shock slanted at ${b}° to the flow. How many times does the pressure rise? Use γ = 1.4.`, unit: '×', ans: v,
+      hint: 'Only the part of the speed square to the shock counts: M<sub>n1</sub> = M₁sinβ. Then p₂/p₁ = 1 + 2γ(M<sub>n1</sub>² − 1)/(γ + 1).', steps: [`M<sub>n1</sub> = ${sig(M)}·sin${b}° = ${sig(n)}`, `p₂/p₁ = 1 + 1.1667·(${sig(n)}² − 1) = <b>${sig(v)}</b>`] }; } },
+  { id: 'sh-heat', topic: 'shock', name: 'Why fast planes get hot', g(p) {
+    const M = p(1.5, 6, .1), T = p(215, 290, 5), v = T * (1 + .2 * M * M) - 273.15;
+    return { q: `Air at ${T} K meets the nose of a plane at Mach ${sig(M)} and comes to a stop. How hot does it get? Use γ = 1.4.`, unit: '°C', ans: v,
+      hint: 'All the motion becomes heat: T₀ = T(1 + (γ − 1)M²/2). Then subtract 273.15.', steps: [`T₀ = ${T}·(1 + 0.2·${sig(M)}²) = ${sig(v + 273.15)} K`, `= <b>${sig(v)} °C</b>`] }; } },
+  { id: 'sh-fan', topic: 'shock', name: 'Pressure after turning away', g(p) {
+    const a = p(1.5, 3, .1), b = a + p(.3, 1.2, .1), v = ((1 + .2 * a * a) / (1 + .2 * b * b)) ** 3.5;
+    return { q: `Air at Mach ${sig(a)} and 100 kPa turns smoothly around a corner and speeds up to Mach ${sig(b)}. What is its pressure now? Use γ = 1.4.`, unit: 'kPa', ans: 100 * v,
+      hint: 'A smooth expansion loses nothing, so p₀ stays the same: p = p₀/(1 + 0.2M²)<sup>3.5</sup> on both sides.', steps: [`Ratio = [(1 + 0.2·${sig(a)}²)/(1 + 0.2·${sig(b)}²)]<sup>3.5</sup> = ${sig(v)}`, `p₂ = <b>${sig(100 * v)} kPa</b>`] }; } },
+  { id: 'sh-angle', topic: 'shock', name: 'How far a shock turns the air', g(p) {
+    const M = p(2, 5, .2), b = p(34, 56, 2), v = turnFor(M, b * RAD) / RAD;
+    return { q: `A photo of a wind tunnel at Mach ${sig(M)} shows a shock slanted at ${b}° coming off a wedge. What is the wedge angle? Use γ = 1.4.`, unit: '°', ans: v,
+      hint: 'tanθ = 2cotβ(M₁²sin²β − 1)/[M₁²(γ + cos2β) + 2].', steps: [`M₁²sin²β − 1 = ${sig(M * M * Math.sin(b * RAD) ** 2 - 1)}`, `M₁²(γ + cos2β) + 2 = ${sig(M * M * (1.4 + Math.cos(2 * b * RAD)) + 2)}`, `tanθ = ${sig(Math.tan(v * RAD))}, so θ = <b>${sig(v)}°</b>`] }; } },
+  { id: 'adv-ackeret', adv: 1, topic: 'shock', name: 'Lift against drag above Mach 1', g(p) {
+    const M = p(1.4, 3, .1), a = p(2, 6, .5), t = p(3, 8, .5) / 100, cf = p(.004, .008, .001), k = Math.sqrt(M * M - 1), al = a * RAD, cl = 4 * al / k, cd = 4 * al * al / k + 4 * t * t / k + cf;
+    return { q: `A thin diamond-shaped wing, ${sig(t * 100)}% as thick as it is long, flies at Mach ${sig(M)} tilted ${sig(a)}°. Skin friction adds a drag coefficient of ${sig(cf)}. What is its lift-to-drag ratio by thin-wing theory?`, unit: '', ans: cl / cd,
+      hint: 'With k = √(M² − 1) and α in radians, c<sub>l</sub> = 4α/k. Wave drag is 4α²/k from the tilt plus 4(t/c)²/k from the thickness.', steps: [`k = √(${sig(M)}² − 1) = ${sig(k)}, &ensp;α = ${sig(al)} rad`, `c<sub>l</sub> = 4α/k = ${sig(cl)}`, `c<sub>d</sub> = ${sig(4 * al * al / k)} + ${sig(4 * t * t / k)} + ${sig(cf)} = ${sig(cd)}`, `c<sub>l</sub>/c<sub>d</sub> = <b>${sig(cl / cd)}</b>`] }; } },
+  { id: 'vb-sag', topic: 'vibration', name: 'Bounce rate from the sag', g(p) {
+    const d = p(5, 200, 5), v = Math.sqrt(9.81 / (d / 1e3)) / 2 / Math.PI;
+    return { q: `You set a machine on springs and they squash by ${d} mm. How many times a second does it bounce if you tap it?`, unit: 'Hz', ans: v,
+      hint: 'The sag gives m/k directly, because kδ = mg. So ω<sub>n</sub> = √(g/δ).', steps: [`ω<sub>n</sub> = √(9.81/${sig(d / 1e3)}) = ${sig(v * 2 * Math.PI)} rad/s`, `f<sub>n</sub> = ω<sub>n</sub>/2π = <b>${sig(v)} Hz</b>`] }; } },
+  { id: 'vb-amp', topic: 'vibration', name: 'Size of a steady shake', g(p) {
+    const F = p(20, 200, 10), k = p(5, 50, 5), z = p(.02, .2, .02), r = p(.6, 1.8, .1), v = F / k / Math.hypot(1 - r * r, 2 * z * r);
+    return { q: `A ${F} N force shakes a machine on springs of stiffness ${k} kN/m. It pushes at ${sig(r)} times the natural frequency, and the damping ratio is ${sig(z)}. How far does the machine swing each way?`, unit: 'mm', ans: v,
+      hint: 'X = (F/k)/√((1 − r²)² + (2ζr)²).', steps: [`F/k = ${sig(F / k)} mm`, `√((1 − r²)² + (2ζr)²) = ${sig(Math.hypot(1 - r * r, 2 * z * r))}`, `X = <b>${sig(v)} mm</b>`] }; } },
+  { id: 'vb-pass', topic: 'vibration', name: 'Keeping the floor quiet', g(p) {
+    const m = p(20, 200, 10), f = p(15, 60, 5), T = p(.05, .25, .05), w = 2 * Math.PI * f, v = m * w * w / (1 + 1 / T) / 1e3;
+    return { q: `A ${m} kg motor shakes at ${f} Hz. Only ${sig(T * 100)}% of the shaking force may reach the floor. Ignoring damping, how stiff can its mounts be in total?`, unit: 'kN/m', ans: v,
+      hint: 'Without damping, T<sub>r</sub> = 1/(r² − 1) once r is above √2. Find r², then k = mω²/r².', steps: [`r² = 1 + 1/${sig(T)} = ${sig(1 + 1 / T)}`, `ω = 2π·${f} = ${sig(w)} rad/s`, `k = mω²/r² = <b>${sig(v)} kN/m</b>`] }; } },
+  { id: 'vb-decay', topic: 'vibration', name: 'Damping from a ringing trace', g(p) {
+    const n = p(3, 10, 1), a = p(10, 30, 1), b = p(2, 8, .5), d = Math.log(a / b) / n, v = d / Math.sqrt(4 * Math.PI ** 2 + d * d);
+    return { q: `You tap a beam and record it. The swing drops from ${a} mm to ${sig(b)} mm over ${n} full cycles. What is the damping ratio?`, unit: '', ans: v,
+      hint: 'The logarithmic decrement is δ<sub>l</sub> = (1/n)ln(x₀/x<sub>n</sub>). Then ζ = δ<sub>l</sub>/√(4π² + δ<sub>l</sub>²).', steps: [`δ<sub>l</sub> = ln(${a}/${sig(b)})/${n} = ${sig(d)}`, `ζ = <b>${sig(v)}</b>`] }; } },
+  { id: 'vb-decibel', topic: 'vibration', name: 'Reading a Bode plot', g(p) {
+    const A = p(-40, 30, 2), x = p(2, 40, 2), v = x * 10 ** (A / 20);
+    return { q: `A Bode plot shows ${String(A).replace('-', '−')} dB at some frequency. You feed in a sine wave ${x} units tall at that frequency. How tall is what comes out?`, unit: 'units', ans: v,
+      hint: 'Decibels are 20 log₁₀ of the size ratio, so divide by 20 and raise 10 to that power.', steps: [`Ratio = 10<sup>${String(A).replace('-', '−')}/20</sup> = ${sig(10 ** (A / 20))}`, `Out = <b>${sig(v)}</b>`] }; } },
+  { id: 'adv-unbalance', adv: 1, topic: 'vibration', name: 'An unbalanced fan', g(p) {
+    const M = p(40, 150, 10), me = p(.02, .1, .01), N = p(900, 3000, 100), fn = p(4, 12, 1), z = p(.05, .2, .05), w = N * Math.PI / 30, r = w / (2 * Math.PI * fn), v = me / M * r * r / Math.hypot(1 - r * r, 2 * z * r) * 1e3;
+    return { q: `A ${M} kg fan sits on springs that give it a natural frequency of ${fn} Hz and a damping ratio of ${sig(z)}. Its rotor has an unbalance (mass × offset) of ${sig(me)} kg·m and turns at ${N.toLocaleString('en-US')} rpm. How far does the fan shake each way?`, unit: 'mm', ans: v,
+      hint: 'The unbalance pushes with a force equal to mass × offset × ω². Put that into X = (F/k)/√((1 − r²)² + (2ζr)²), using k = Mω<sub>n</sub>².', steps: [`ω = ${sig(w)} rad/s, &ensp;r = ω/ω<sub>n</sub> = ${sig(r)}`, `F/k = (${sig(me)}/${M})·r² = ${sig(me / M * r * r * 1e3)} mm`, `Divide by √((1 − r²)² + (2ζr)²) = ${sig(Math.hypot(1 - r * r, 2 * z * r))}`, `X = <b>${sig(v)} mm</b>`] }; } },
+  { id: 'hp-carnot', topic: 'heatpump', name: 'The best possible heat pump', g(p) {
+    const i = p(18, 24, 1), o = p(-20, 10, 1), v = (i + 273.15) / (i - o);
+    return { q: `A heat pump keeps a house at ${i} °C when it is ${String(o).replace('-', '−')} °C outside. What is the highest COP that physics allows?`, unit: '', ans: v,
+      hint: 'COP<sub>max</sub> = T<sub>H</sub>/(T<sub>H</sub> − T<sub>C</sub>), with temperatures in kelvin.', steps: [`T<sub>H</sub> = ${(i + 273.15).toFixed(2)} K, and the difference is ${i - o} K`, `COP<sub>max</sub> = <b>${sig(v)}</b>`, 'Real ones manage about half of this or less.'] }; } },
+  { id: 'hp-power', topic: 'heatpump', name: 'Electricity to heat a house', g(p) {
+    const U = p(100, 400, 20), d = p(10, 40, 2), c = p(2, 5, .2), v = U * d / c / 1e3;
+    return { q: `A house leaks ${U} W for every degree between inside and outside. It is ${d} °C colder outside, and the heat pump’s COP is ${sig(c)}. How much electric power does it use?`, unit: 'kW', ans: v,
+      hint: 'The heat pump must replace exactly what leaks out. COP = heat delivered ÷ work.', steps: [`Q<sub>H</sub> = ${U}·${d} = ${sig(U * d / 1e3)} kW`, `W = Q<sub>H</sub>/COP = <b>${sig(v)} kW</b>`] }; } },
+  { id: 'hp-cycle', topic: 'heatpump', name: 'COP from the cycle', g(p) {
+    const h1 = p(385, 405, 1), h2 = h1 + p(20, 50, 1), h3 = p(230, 275, 1), v = (h1 - h3) / (h2 - h1);
+    return { q: `In a refrigerator, the fluid enters the compressor at h₁ = ${h1} kJ/kg, leaves it at h₂ = ${h2} kJ/kg, and leaves the condenser at h₃ = ${h3} kJ/kg. What is its COP for cooling?`, unit: '', ans: v,
+      hint: 'The valve does no work, so h₄ = h₃. Cooling is h₁ − h₄, and work is h₂ − h₁.', steps: [`q<sub>C</sub> = h₁ − h₄ = ${h1 - h3} kJ/kg`, `w = h₂ − h₁ = ${h2 - h1} kJ/kg`, `COP = <b>${sig(v)}</b>`] }; } },
+  { id: 'hp-flash', topic: 'heatpump', name: 'What the valve does', g(p) {
+    const hf = p(170, 200, 1), hfg = p(195, 215, 1), h3 = p(235, 275, 1), v = (h3 - hf) / hfg * 100;
+    return { q: `Liquid refrigerant with h₃ = ${h3} kJ/kg squirts through a valve into low pressure. There, boiling liquid has ${hf} kJ/kg, and it takes another ${hfg} kJ/kg to boil completely. What percentage of it flashes to vapor?`, unit: '%', ans: v,
+      hint: 'Enthalpy doesn’t change through the valve. Whatever is above the liquid value has gone into boiling.', steps: [`x = (${h3} − ${hf})/${hfg}`, `= <b>${sig(v)}%</b>`, 'That boiling is what makes it cold.'] }; } },
+  { id: 'hp-flow', topic: 'heatpump', name: 'Refrigerant flow', g(p) {
+    const Q = p(2, 14, .5), q = p(130, 180, 5), v = Q / q * 1e3;
+    return { q: `An air conditioner removes ${sig(Q)} kW from a house. Each kilogram of refrigerant soaks up ${q} kJ as it boils. How much refrigerant must flow each second?`, unit: 'g/s', ans: v,
+      hint: 'Heat per second = flow × heat per kilogram.', steps: [`ṁ = ${sig(Q)}/${q} = ${sig(v / 1e3)} kg/s = <b>${sig(v)} g/s</b>`] }; } },
+  { id: 'adv-hp', adv: 1, topic: 'heatpump', name: 'A heat pump with a real compressor', g(p) {
+    const h1 = p(385, 400, 1), ds = p(25, 45, 1), h3 = p(245, 275, 1), n = p(60, 85, 5), Q = p(5, 14, 1), w = ds / (n / 100), h2 = h1 + w, v = Q * w / (h2 - h3);
+    return { q: `A heat pump delivers ${Q} kW. Refrigerant enters the compressor at h₁ = ${h1} kJ/kg. A perfect compressor would raise it by ${ds} kJ/kg, but this one is ${n}% efficient. It leaves the condenser at h₃ = ${h3} kJ/kg. How much power does the compressor need?`, unit: 'kW', ans: v,
+      hint: 'A real compressor needs more work: w = ideal work ÷ efficiency. That extra work ends up as heat in the house, so h₂ rises too.', steps: [`w = ${ds}/${n / 100} = ${sig(w)} kJ/kg, so h₂ = ${sig(h2)} kJ/kg`, `q<sub>H</sub> = h₂ − h₃ = ${sig(h2 - h3)} kJ/kg`, `ṁ = ${Q}/${sig(h2 - h3)} = ${sig(Q / (h2 - h3) * 1e3)} g/s`, `W = ṁw = <b>${sig(v)} kW</b>`] }; } },
+  { id: 'od-first', topic: 'ode', name: 'A quantity that fades away', g(p) {
+    const T0 = p(60, 100, 5), Ta = p(15, 25, 1), tau = p(5, 40, 5), t = p(5, 60, 5), v = Ta + (T0 - Ta) * Math.exp(-t / tau);
+    return { q: `Coffee at ${T0} °C sits in a ${Ta} °C room. It cools at a rate equal to its temperature difference divided by ${tau} minutes. How warm is it after ${t} minutes?`, unit: '°C', ans: v,
+      hint: 'When something shrinks in proportion to itself, it follows x = x₀ exp(λt). Here x is the temperature difference and λ is −1 over the time constant.', steps: [`Starting difference: ${T0 - Ta} °C`, `exp(−${t}/${tau}) = ${sig(Math.exp(-t / tau))}`, `T = ${Ta} + ${sig((T0 - Ta) * Math.exp(-t / tau))} = <b>${sig(v)} °C</b>`] }; } },
+  { id: 'od-eigen', topic: 'ode', name: 'Eigenvalues of a system', g(p) {
+    const a = p(1, 6, 1), d = p(1, 6, 1), b = p(1, 4, 1), c = p(1, 4, 1), v = (a + d) / 2 + Math.sqrt((a - d) ** 2 / 4 + b * c);
+    return { q: `Two linked quantities follow ẋ = ${a}·x + ${b}·y and ẏ = ${c}·x + ${d}·y. What is the larger eigenvalue, which sets how fast they grow?`, unit: '', ans: v,
+      hint: 'Solve λ² − (sum of the diagonal)λ + (determinant) = 0.', steps: [`λ² − ${a + d}λ + (${a * d} − ${b * c}) = 0`, `λ = ${sig((a + d) / 2)} ± √${sig((a - d) ** 2 / 4 + b * c)}`, `The larger is <b>${sig(v)}</b>`] }; } },
+  { id: 'od-second', topic: 'ode', name: 'Decay of a second-order system', g(p) {
+    const r1 = p(1, 5, 1), r2 = r1 + p(1, 6, 1), f = t => (r2 * Math.exp(-r1 * t) - r1 * Math.exp(-r2 * t)) / (r2 - r1);
+    return { q: `A system obeys ẍ + ${r1 + r2}ẋ + ${r1 * r2}x = 0. It starts at x = 1, at rest. What is x after ${sig(1 / r1)} seconds?`, unit: '', ans: f(+sig(1 / r1)),
+      hint: 'Try x = exp(λt). That gives λ² + (…)λ + (…) = 0 and two rates. Mix the two solutions to match the start.', steps: [`λ² + ${r1 + r2}λ + ${r1 * r2} = 0, so λ = −${r1} and −${r2}`, `x = [${r2}·exp(−${r1}t) − ${r1}·exp(−${r2}t)]/${r2 - r1}`, `At t = ${sig(1 / r1)} s, x = <b>${sig(f(+sig(1 / r1)))}</b>`] }; } },
+  { id: 'od-mode', topic: 'ode', name: 'How fast a wave of heat fades', g(p) {
+    const L = p(50, 400, 10), [n, a] = [['steel', 12], ['aluminum', 97], ['glass', .5], ['copper', 117]][p(0, 3, 1)], v = Math.log(2) * (L / Math.PI) ** 2 / a;
+    return { q: `A ${n} bar ${L} mm long has both ends held cold. Its diffusivity is ${a} mm²/s. How long does the slowest sine wave (n = 1) take to fade to half its height?`, unit: 's', ans: v,
+      hint: 'Wave n fades as exp(−αn²π²t/L²). Set that to one half.', steps: [`απ²/L² = ${sig(a * (Math.PI / L) ** 2)} per second`, `t = ln2 ÷ that = <b>${sig(v)} s</b>`] }; } },
+  { id: 'od-step', topic: 'ode', name: 'Largest safe time step', g(p) {
+    const a = p(5, 120, 5), n = p(20, 100, 10), L = p(100, 500, 50), dx = L / n, v = dx * dx / 2 / a;
+    return { q: `You simulate heat in a ${L} mm bar by splitting it into ${n} equal slices. The diffusivity is ${a} mm²/s. What is the largest time step before the simple forward method blows up?`, unit: 's', ans: v,
+      hint: 'The forward method is stable only if Δt ≤ Δx²/(2α).', steps: [`Δx = ${L}/${n} = ${sig(dx)} mm`, `Δt = ${sig(dx)}²/(2·${a}) = <b>${sig(v)} s</b>`, 'Halving the slices means four times as many steps.'] }; } },
+  { id: 'adv-fourier', adv: 1, topic: 'ode', name: 'Center of a cooling bar', g(p) {
+    const L = p(100, 300, 10), a = p(5, 100, 5), F = p(.06, .25, .01), t = Math.max(1, Math.round(F * L * L / a)), T0 = p(100, 400, 20), v = 4 * T0 / Math.PI * Math.exp(-a * Math.PI ** 2 * t / L / L);
+    return { q: `A ${L} mm bar starts at ${T0} °C all along its length. At t = 0 both ends are plunged into ice water and held at 0 °C. The diffusivity is ${a} mm²/s. Keeping only the first sine wave, how hot is the middle after ${t.toLocaleString('en-US')} s?`, unit: '°C', ans: v,
+      hint: 'For a uniform start, b₁ = 4T₀/π. It fades as exp(−απ²t/L²), and sin(π/2) = 1 in the middle.', steps: [`b₁ = 4·${T0}/π = ${sig(4 * T0 / Math.PI)} °C`, `exp(−απ²t/L²) = ${sig(v / (4 * T0 / Math.PI))}`, `T = <b>${sig(v)} °C</b>`, 'The next wave (n = 3) fades nine times faster, so it hardly matters by now.'] }; } },
+  { id: 'fluid-scale', topic: 'fluids', name: 'Testing a scale model', g(p) {
+    const n = p(2, 10, 1), V = p(5, 40, 1), k = p(2, 12, 2), v = V * n / k;
+    return { q: `You test a 1:${n} scale model of a car in a pressurized wind tunnel, where the air is ${k} times denser than outside. The real car drives at ${V} m/s. How fast must the tunnel air move to match the Reynolds number? Viscosity is the same.`, unit: 'm/s', ans: v,
+      hint: 'Keep ρVD/μ the same. A smaller model needs more speed, and denser air needs less.', steps: [`ρVD must match, so V rises ${n} times for size and falls ${k} times for density`, `V = ${V}·${n}/${k} = <b>${sig(v)} m/s</b>`] }; } },
+  { id: 'fluid-jet', topic: 'fluids', name: 'Force of a water jet', g(p) {
+    const d = p(10, 60, 5), V = p(10, 50, 2), A = Math.PI * d * d / 4e6, v = 1000 * A * V * V;
+    return { q: `A water jet ${d} mm across hits a flat wall square on at ${V} m/s and splashes sideways. How hard does it push? Water’s density is 1,000 kg/m³.`, unit: 'N', ans: v,
+      hint: 'Force is the momentum destroyed each second: F = ρAV².', steps: [`A = π·${d}²/4 = ${sig(A * 1e6)} mm²`, `F = ρAV² = <b>${sig(v)} N</b>`] }; } },
+  { id: 'cycle-thrust', topic: 'cycles', name: 'Thrust of a jet engine', g(p) {
+    const m = p(50, 600, 25), V = p(150, 260, 10), d = p(50, 400, 25), v = m * d / 1e3;
+    return { q: `A jet engine on a plane flying at ${V} m/s swallows ${m} kg of air each second and throws it back at ${V + d} m/s. Ignoring the fuel’s mass, how much thrust does it make?`, unit: 'kN', ans: v,
+      hint: 'Thrust is the air swallowed each second, times the speed it gains.', steps: [`Speed gained: ${V + d} − ${V} = ${d} m/s`, `Thrust = ${m}·${d} = <b>${sig(v)} kN</b>`, `Its propulsive efficiency is 2/(1 + ${V + d}/${V}) = ${sig(200 / (1 + (V + d) / V), 3)}%. Moving more air more gently wastes less.`] }; } },
+  { id: 'control-gm', topic: 'control', name: 'Gain margin', g(p) {
+    const a = p(1, 6, 1), b = p(2, 12, 1), K = +(a * b * (a + b) * p(.1, .6, .05)).toFixed(1), v = 20 * Math.log10(a * b * (a + b) / K);
+    return { q: `The gain around a loop, with feedback, is ${K.toLocaleString('en-US')} ÷ [s(s + ${a})(s + ${b})]. How many decibels could you raise the gain before it goes unstable?`, unit: 'dB', ans: v,
+      hint: 'Find the frequency where the loop lags by 180°: ω² is the product of the two numbers in brackets. Then see how far below 1 the loop’s size is there.', steps: [`Lag reaches 180° at ω = √(${a}·${b}) = ${sig(Math.sqrt(a * b))} rad/s`, `It goes unstable at a gain of ${a}·${b}·(${a} + ${b}) = ${sig(a * b * (a + b))}`, `Margin = 20 log₁₀(${sig(a * b * (a + b))}/${sig(K)}) = <b>${sig(v)} dB</b>`] }; } },
+  { id: 'control-pm', topic: 'control', name: 'Phase margin', g(p) {
+    const a = p(1, 10, 1), w = p(1, 12, 1), K = w * Math.hypot(w, a), v = 90 - Math.atan(w / a) / RAD;
+    return { q: `The gain around a loop, with feedback, is ${sig(K)} ÷ [s(s + ${a})]. Its size drops to 1 at ω = ${w} rad/s. What is the phase margin?`, unit: '°', ans: v,
+      hint: 'The 1/s part always lags by 90°. The other part lags by the angle whose tangent is ω divided by the number in the bracket. The margin is what is left before 180°.', steps: [`Lag = 90° + atan(${w}/${a}) = ${sig(180 - v)}°`, `Margin = 180° − ${sig(180 - v)}° = <b>${sig(v)}°</b>`] }; } },
+  { id: 'wing-circ', topic: 'wings', name: 'Lift from a spinning cylinder', g(p) {
+    const R = p(.1, .5, .05), w = p(20, 120, 10), V = p(5, 30, 1), G = 2 * Math.PI * R * R * w, v = 1.225 * V * G;
+    return { q: `A long cylinder of radius ${sig(R)} m spins at ${w} rad/s in a ${V} m/s wind and drags air around with it. In ideal flow, how much lift does each meter make? Use ρ = 1.225 kg/m³.`, unit: 'N/m', ans: v,
+      hint: 'The circulation is Γ = 2πR²ω. Then L′ = ρVΓ, the same law that lifts a wing.', steps: [`Γ = 2π·${sig(R)}²·${w} = ${sig(G)} m²/s`, `L′ = ρVΓ = <b>${sig(v)} N/m</b>`, 'Real spinning cylinders get only part of this.'] }; } },
+  { id: 'rot-coriolis', topic: 'rotation', name: 'Walking on a turntable', g(p) {
+    const w = p(.5, 3, .1), v = p(1, 5, .5), m = p(50, 90, 5), F = 2 * m * w * v;
+    return { q: `A ${m} kg person walks straight outward at ${sig(v)} m/s along a painted line on a platform turning at ${sig(w)} rad/s. How much sideways push do their feet need?`, unit: 'N', ans: F,
+      hint: 'Seen from the turning platform, there is a Coriolis acceleration of 2ωv across the path.', steps: [`2ωv = 2·${sig(w)}·${sig(v)} = ${sig(2 * w * v)} m/s²`, `F = ${m}·${sig(2 * w * v)} = <b>${sig(F)} N</b>`] }; } },
+  { id: 'beam-truss', topic: 'beams', name: 'Force in a truss', g(p) {
+    const P = p(10, 80, 5), th = p(30, 60, 5), v = P / 2 / Math.sin(th * RAD);
+    return { q: `A triangular truss holds ${P} kN at its peak. Its two sloping bars each rise at ${th}° from the supports. How hard is each sloping bar squeezed?`, unit: 'kN', ans: v,
+      hint: 'Look at the joint at the top. The upward parts of the two bar forces must hold up the load.', steps: [`2·F·sin${th}° = ${P}`, `F = <b>${sig(v)} kN</b>`, 'Truss bars only pull or push along their length. They don’t bend.'] }; } },
 ];
 function makeQuestion(id, seed) {
   const r = rng(seed), pick = (lo, hi, st) => +(lo + st * Math.floor(r() * (Math.round((hi - lo) / st) + 1))).toFixed(4);
@@ -697,4 +957,4 @@ function grade(rec, clean, now) { // clean = right on the first try, without the
   else if (r.due <= now) { out.box = Math.min(5, r.box + 1); out.due = now + WAIT[out.box] * DAY; }
   return out; // right but not yet due: extra practice, schedule unchanged
 }
-if (typeof module !== 'undefined') module.exports = { nozzle, NGAS, pRatio, areaMach, machArea, shock, prandtl, airPressure, machine, BOLTS, BGRADE, lewis, wingbox, satellite, BOXMAT, FINISH, SAT, STRINGER, race, tumble, turnBy, column, METALS, ENDS, MODES, RACERS, pipe, heat, friction, profile, maxFins, FLUIDS, PUMP, SINKS, SINK, ALLOYS, GOALS, merit, stressAt, breakStrain, toughness, crack, strength, cycle, loop, roots3, beam, wing, hohmann, kepler, makeQuestion, SKILLS, grade, isaRho, vCirc, period, MATERIALS, DAY };
+if (typeof module !== 'undefined') module.exports = { stress, erf, STEEL, micro, PLANE, stability, turnFor, pmAngle, wedge, vibration, FRIDGE, hLiq, hVap, sLiq, sVap, pBoil, heatpump, SHAPES, heatbar, nozzle, NGAS, pRatio, areaMach, machArea, shock, prandtl, airPressure, machine, BOLTS, BGRADE, lewis, wingbox, satellite, BOXMAT, FINISH, SAT, STRINGER, race, tumble, turnBy, column, METALS, ENDS, MODES, RACERS, pipe, heat, friction, profile, maxFins, FLUIDS, PUMP, SINKS, SINK, ALLOYS, GOALS, merit, stressAt, breakStrain, toughness, crack, strength, cycle, loop, roots3, beam, wing, hohmann, kepler, makeQuestion, SKILLS, grade, isaRho, vCirc, period, MATERIALS, DAY };

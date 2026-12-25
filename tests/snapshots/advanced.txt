@@ -16,3 +16,10 @@ adv-shaft 10.22 53.15
 adv-pump 1.73 13.05
 adv-hx 0.74 35.77
 adv-maxq 1.53 2.29
+adv-rosette 55.71 244.85
+adv-case 1.09 116.20
+adv-short 0.31 0.96
+adv-ackeret 2.67 11.53
+adv-unbalance 0.14 4.81
+adv-hp 0.86 5.24
+adv-fourier 10.80 282.73
